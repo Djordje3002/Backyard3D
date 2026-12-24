@@ -25,7 +25,6 @@ header{top:var(--gutter);left:var(--gutter);right:var(--gutter);height:74px;disp
 .brand small{display:block;font-size:.55rem;letter-spacing:.228em;text-transform:uppercase;margin:5px 0 0 2px;font-weight:550}
 .location{margin-left:24px;border-left:1px solid #dce0db;padding-left:21px;height:26px;font-size:.875rem;color:var(--muted);gap:6px}
 .location .icon{width:16px}
-h1{position:absolute;left:50%;transform:translateX(-50%);font-size:1.13rem;letter-spacing:-.035em;font-weight:500}
 nav{gap:3px;font-size:.9rem;font-weight:500}
 nav button,#dismiss,#close-picker{min-width:37px;height:39px;border-radius:30px}
 nav button:not(.primary):not(:disabled):hover,#dismiss:hover,#close-picker:hover{background:#153f320d}
@@ -112,14 +111,12 @@ dialog .primary,dialog .secondary{width:100%;margin-top:9px}
  .location{display:none}
  nav{gap:0}
  #preview{margin:0 3px 0 0}
- h1{left:43%}
  .marker{font-size:.8125rem}
 }
 @media(max-width:920px){
  #preview span,#save span,.divider{display:none}
  #save{padding:0;width:39px;height:39px;margin-left:6px}
  #preview{padding:0}
- h1{left:46%}
  .styles{padding:14px}
  #styles{gap:10px}
  .thumb{width:68px}
@@ -134,7 +131,6 @@ dialog .primary,dialog .secondary{width:100%;margin-top:9px}
 }
 @media(max-width:700px),(max-aspect-ratio:4/5){
  :root{--gutter:12px}
- h1{display:none}
  header{height:58px;padding:0 9px 0 12px;border-radius:16px}
  .brand{font-size:1.32rem;gap:5px}
  .brand svg{width:29px}
@@ -170,7 +166,6 @@ dialog .primary,dialog .secondary{width:100%;margin-top:9px}
 @media(max-height:600px) and (orientation:landscape){
  :root{--gutter:10px}
  header{height:48px}
- h1{font-size:1rem}
  .brand{font-size:1.25rem}
  .brand svg{width:26px}
  .brand small{font-size:.39rem}
@@ -194,12 +189,10 @@ dialog .primary,dialog .secondary{width:100%;margin-top:9px}
 @media(max-width:360px){#quote{font-size:.76rem;padding:0 10px}.brand svg{width:23px}nav button{min-width:31px;width:31px}#dock{padding:11px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-/* The current yard doubles as the switcher, leaving the photo unobstructed. */
-#yard-switch{padding:5px 12px 5px 5px;gap:11px;background:#f1f4ef;border:1px solid #dce4da;border-radius:14px;text-align:left;color:var(--green);font-size:1rem;font-weight:550;line-height:1.18;letter-spacing:-.025em;white-space:nowrap}
-#yard-switch:hover{background:#e4ece1}
-#yard-switch small{display:block;color:#5c6c61;font-size:.7rem;font-weight:450;letter-spacing:0;margin-bottom:2px}
-#yard-switch img{width:56px;height:42px;border-radius:9px;object-fit:cover}
-#yard-switch .icon{margin-left:5px;width:17px}
+/* Keep the switcher unobtrusive, with a generous touch target. */
+#yard-switch{width:40px;height:42px;margin:0 4px 0 -14px;border-radius:50%;color:#68786d}
+#yard-switch .icon{width:16px;height:16px;stroke-width:2}
+#yard-switch:hover,#yard-switch:focus-visible{color:var(--green);background:#153f320c}
 #dialog:has(#yards){width:min(580px,calc(100vw - 28px))}
 #yards{display:grid;grid-template-columns:1fr 1fr;gap:18px 16px;padding:4px 0 0}
 .yard{flex-direction:column;align-items:flex-start;gap:10px;font-size:.94rem;font-weight:500}
@@ -209,33 +202,17 @@ dialog .primary,dialog .secondary{width:100%;margin-top:9px}
 .yard .badge{position:absolute;top:8px;right:8px;border-color:white;opacity:0;width:23px;height:23px}
 .yard[aria-pressed=true] .badge{opacity:1}
 .yard:hover>span{transform:translateY(-2px)}
-@media(min-width:1081px) and (max-width:1200px){h1{left:45%}}
-@media(max-width:1080px){h1{left:37%}#yard-switch img{width:46px;height:36px}}
-@media(max-width:920px){h1{left:46%}}
 @media(max-width:700px),(max-aspect-ratio:4/5){
- h1{display:block;position:static;transform:none;margin-right:auto}
- .identity{margin-right:9px}
- .location,.brand div,#yard-switch img{display:none}
- #yard-switch{padding:6px 9px;gap:4px;font-size:.85rem;border-radius:10px}
- #yard-switch small{font-size:.64rem}
- #yard-switch .icon{margin:0;width:14px}
+ #yard-switch{width:36px;margin:0 0 0 -8px}
+ #yard-switch .icon{width:15px}
  #dialog:has(#yards){padding:18px}
  #yards{gap:16px 12px}
  .yard{font-size:.82rem}
 }
-@media(max-width:430px){
- .identity{display:none}
- #yard-switch{font-size:.79rem;padding:5px 6px}
- nav{gap:0}
-}
-@media(max-width:355px){
- #yard-switch{font-size:.74rem;letter-spacing:-.04em}
- #revert{min-width:26px;width:26px}
- nav button,#save{min-width:28px;width:28px}
+@media(max-width:370px){
+ .brand div{display:none}
 }
 @media(max-height:600px) and (orientation:landscape){
- #yard-switch{padding:3px 8px;font-size:.85rem}
- #yard-switch small,#yard-switch img{display:none}
  #dialog:has(#yards){width:min(95vw,750px);padding:18px}
  #yards{grid-template-columns:repeat(4,1fr)}
  .yard{font-size:.78rem}

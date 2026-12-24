@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#173e32">
 <title>Garden designer · Grove Landscapes</title>
 <link rel="preload" as="image" href="images/grove.webp">
-<link rel="stylesheet" href="design.css?v=3">
+<link rel="stylesheet" href="design.css?v=4">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -30,6 +30,7 @@
   </div>
   <header class="surface">
     <div class="identity">
+      <button id="yard-switch" aria-haspopup="dialog" aria-label="Choose yard"><svg class="icon" aria-hidden="true"><use href="#chevron"/></svg></button>
       <div class="brand">
         <svg viewBox="0 0 42 42" aria-hidden="true" fill="currentColor">
           <path d="M21 1C13 11 15 18 21 25 27 18 29 11 21 1Z"/>
@@ -40,7 +41,6 @@
       </div>
       <span class="location"><svg class="icon"><use href="#pin"/></svg>Perth, WA</span>
     </div>
-    <h1><button id="yard-switch" aria-haspopup="dialog" aria-label="Choose yard"><img id="yard-thumb" alt=""><span><small>Choose yard</small><span id="yard-name"></span></span><svg class="icon"><use href="#chevron"/></svg></button></h1>
     <nav aria-label="Design tools">
       <button id="back" aria-label="Undo" title="Undo (⌘ Z)" disabled><svg class="icon"><use href="#undo"/></svg></button>
       <button id="forward" aria-label="Redo" title="Redo (⇧ ⌘ Z)" disabled><svg class="icon flipped"><use href="#undo"/></svg></button>
@@ -71,7 +71,7 @@
   <button id="dismiss" aria-label="Close"><svg class="icon"><use href="#close"/></svg></button>
   <h2 id="dialog-title"></h2><div id="content"></div>
 </dialog>
-<script src="parts.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="parts.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

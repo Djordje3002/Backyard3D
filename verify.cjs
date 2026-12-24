@@ -49,11 +49,11 @@ function run(width,height,motion=false){
  let count=0,low=Infinity,high=0;
  function test(state=[]){
    const index=state.length;
-   if(index<6){areas[index].options.forEach((_,j)=>test([...state,j]));return}
+   if(index<areas.length){areas[index].options.forEach((_,j)=>test([...state,j]));return}
    const value=t.total(state);
    assert(t.valid(state));assert(Number.isFinite(value));low=Math.min(low,value);high=Math.max(high,value);count++;
  }
- test();assert.equal(count,10000);
+ test();assert.equal(count,160000);
  const names=new Set();
  for(const a of areas){
    const tile=parts[a.key];
@@ -68,7 +68,7 @@ function run(width,height,motion=false){
      names.add(f);
    }
  }
- assert.equal(names.size,22);
+ assert.equal(names.size,28);
  for(const [i,el] of t.markers.entries()){
    el.click();
    assert.equal($('options').children.length,areas[i].options.length);
@@ -133,7 +133,7 @@ function run(width,height,motion=false){
    await tick();
    const state=multi.current();
    assert.equal(state.renderedYard,y);
-   assert.equal(state.markers.length,3);
+   assert.equal(state.markers.length,5);
    assert.equal(state.styleButtons.length,4);
    for(const [i,a] of y.areas.entries()){
      const tile=parts[a.key];
@@ -153,15 +153,15 @@ function run(width,height,motion=false){
      }
      multi.$('close-picker').click();
    }
-   for(let a=0;a<4;a++)for(let b=0;b<4;b++)for(let c=0;c<4;c++){
-     const selection=[a,b,c];
+   for(let code=0;code<4**y.areas.length;code++){
+     const selection=y.areas.map((_,i)=>Math.floor(code/4**i)%4);
      assert(multi.valid(selection));
      assert.equal(multi.total(selection),selection.reduce((v,x,i)=>v+y.areas[i].options[x][1],y.foundation));
      count++;
    }
    for(const [i,btn] of state.styleButtons.entries()){
      btn.click();await tick();
-     assert.deepEqual(Array.from(multi.current().rendered),[i,i,i]);
+     assert.deepEqual(Array.from(multi.current().rendered),[i,i,i,0,0]);
    }
    multi.$('revert').click();
    state.styleButtons[n].click();
@@ -171,22 +171,37 @@ function run(width,height,motion=false){
    assert(decodeURIComponent(multi.$('draft').href).includes(y.name));
    multi.$('dismiss').click();
  }
- assert.equal(count,10192);
+ assert.equal(count,163072);
  const restored=run(1440,900);
  assert.equal(restored.current().yard.key,'kitchen');
  for(let n=1;n<=3;n++){
    switchTo(restored,n);
-   assert.deepEqual(Array.from(restored.chosen()),[n,n,n]);
+   assert.deepEqual(Array.from(restored.chosen()),[n,n,n,0,0]);
    switchTo(multi,n);
-   assert.deepEqual(Array.from(multi.chosen()),[n,n,n]);
+   assert.deepEqual(Array.from(multi.chosen()),[n,n,n,0,0]);
    multi.$('back').click();
-   assert.deepEqual(Array.from(multi.chosen()),[0,0,0]);
+   assert.deepEqual(Array.from(multi.chosen()),[0,0,0,0,0]);
    multi.$('forward').click();
-   assert.deepEqual(Array.from(multi.chosen()),[n,n,n]);
+   assert.deepEqual(Array.from(multi.chosen()),[n,n,n,0,0]);
  }
  switchTo(live,2);switchTo(live,1);switchTo(live,3);await tick();
  assert.equal(live.current().renderedYard.key,'kitchen');
  assert.equal(live.transitions.at(-1).timing.duration,800);
  assert.equal(multi.transitions.length,0);
+ // Older saves must retain their choices, including unmodified styles.
+ store.clear();
+ store.set('grove-design',JSON.stringify([4,3,2,1,0,2]));
+ store.set('grove-design-kitchen',JSON.stringify([3,2,1]));
+ const old=run(390,844);
+ assert.deepEqual(Array.from(old.chosen()),[4,3,2,1,0,2,0,0]);
+ switchTo(old,3);
+ assert.deepEqual(Array.from(old.chosen()),[3,2,1,0,0]);
+ old.current().markers[3].click();
+ old.$('options').children[2].click();
+ old.$('close-picker').click();
+ await old.$('save').onclick();
+ assert.deepEqual(Array.from(run(390,844).chosen()),[3,2,1,2,0]);
+ assert(!html.includes('id="yard-thumb"'));
+ assert(!html.includes('id="yard-name"'));
  console.log({count,low,high,motion:'passed',totalPhotos:Object.keys(imagesInline).length,options:areas.map(a=>a.options.length),controls:'passed'});
 })();

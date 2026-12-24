@@ -16,13 +16,17 @@ const gardenAreas = [
   {key:'path',name:'Pathway',point:[.379,.758],crop:[666,777,215],
    options:[['Stepping stones',2170],['Brick paving',3210],['Golden gravel',1380],['Cobblestones',3950]]},
   {key:'planting',name:'Planting',point:[.139,.68],crop:[202,725,270],
-   options:[['Daisies & salvia',1450],['Feather grasses',1120],['Agave garden',1590],['Cottage flowers',1780],['Lush ferns',1360]]}
+   options:[['Daisies & salvia',1450],['Feather grasses',1120],['Agave garden',1590],['Cottage flowers',1780],['Lush ferns',1360]]},
+  {key:'hanging',name:'Tree decor',point:[.135,.243],crop:[300,278,245],
+   options:[['Bare branches',0],['Woven lantern',310],['Birdhouse',160],['Glass terrariums',270]]},
+  {key:'canopy',name:'Feature tree',point:[.83,.235],crop:[1425,210,372],
+   options:[['Green maple',0],['Japanese maple',1240],['Cherry blossom',1070],['Olive tree',1480]]}
 ];
 const gardenStyles=[
-  ['Coastal',[0,0,0,0,0,0]],
-  ['Native',[1,1,1,1,1,1]],
-  ['Cottage',[4,4,3,0,1,3]],
-  ['Modern',[2,2,2,2,3,2]]
+  ['Coastal',[0,0,0,0,0,0,0,0]],
+  ['Native',[1,1,1,1,1,1,0,0]],
+  ['Cottage',[4,4,3,0,1,3,0,0]],
+  ['Modern',[2,2,2,2,3,2,0,0]]
 ];
 const yards=[
   {key:'grove',name:'Backyard',title:'Garden styles',foundation:3850,prep:'Site preparation & patio base',areas:gardenAreas,styles:gardenStyles,pan:.49},
@@ -33,8 +37,12 @@ const yards=[
       {key:'vehicle',name:'Car',point:[.74,.48],crop:[1237,565,332],
        options:[['Charcoal SUV',0],['No car',0],['White sedan',0],['Vintage roadster',0]]},
       {key:'edge',name:'Edge lights',point:[.9,.69],crop:[1550,716,239],
-       options:[['Recessed lights',890],['Bollard lights',1380],['LED strip',1790],['No lights',0]]}
-    ],styles:[['Classic',[0,0,0]],['Heritage',[1,1,1]],['Bright',[2,2,2]],['Granite',[3,3,3]]]},
+       options:[['Recessed lights',890],['Bollard lights',1380],['LED strip',1790],['No lights',0]]},
+      {key:'frontlawn',name:'Front lawn',point:[.249,.749],crop:[435,727,165],
+       options:[['Existing lawn',0],['Pea gravel',1190],['Lavender bed',1720],['Slate chips',1380]]},
+      {key:'door',name:'Front door',point:[.506,.39],crop:[846,512,214],
+       options:[['Forest green',0],['Natural oak',2850],['Classic red',1350],['Navy porthole',2240]]}
+    ],styles:[['Classic',[0,0,0,0,0]],['Heritage',[1,1,1,0,0]],['Bright',[2,2,2,0,0]],['Granite',[3,3,3,0,0]]]},
   {key:'firepit',name:'Woodland lounge',title:'Lounge styles',foundation:5780,prep:'Earthworks & terrace',pan:.46,
     areas:[
       {key:'lighting',name:'Lighting',point:[.57,.22],crop:[864,208,240],
@@ -42,8 +50,12 @@ const yards=[
       {key:'seating',name:'Seating',point:[.29,.415],crop:[485,446,202],
        options:[['Warm linen',3640],['Forest green',3890],['Terracotta',3750],['Midnight blue',4190]]},
       {key:'bowl',name:'Fire pit',point:[.455,.645],crop:[756,520,275],
-       options:[['Steel fire bowl',1780],['Stone fire pit',2950],['Linear fire pit',3840],['Coffee table',890]]}
-    ],styles:[['Ember',[0,0,0]],['Forest',[1,1,1]],['Clay',[2,2,2]],['Twilight',[3,3,3]]]},
+       options:[['Steel fire bowl',1780],['Stone fire pit',2950],['Linear fire pit',3840],['Coffee table',890]]},
+      {key:'clearing',name:'Ground cover',point:[.478,.852],crop:[818,828,205],
+       options:[['Existing lawn',0],['Golden gravel',1350],['Creeping thyme',1940],['Bark mulch',780]]},
+      {key:'walk',name:'Pathway',point:[.81,.666],crop:[1290,758,208],
+       options:[['Stepping stones',0],['Herringbone brick',2650],['Sandstone',3180],['Timber sleepers',1790]]}
+    ],styles:[['Ember',[0,0,0,0,0]],['Forest',[1,1,1,0,0]],['Clay',[2,2,2,0,0]],['Twilight',[3,3,3,0,0]]]},
   {key:'kitchen',name:'Outdoor kitchen',title:'Kitchen styles',foundation:7200,prep:'Decking & cabinetry',pan:.55,
     areas:[
       {key:'roof',name:'Pergola',point:[.48,.237],crop:[811,185,252],
@@ -51,8 +63,12 @@ const yards=[
       {key:'dining',name:'Furniture',point:[.36,.46],crop:[649,622,505],
        options:[['Teak dining set',2890],['Bistro set',1790],['Sofa lounge',3690],['Lounge chairs',1890]]},
       {key:'grill',name:'Cooking',point:[.79,.392],crop:[1320,470,324],
-       options:[['Gas barbecue',2490],['Pizza oven',3370],['Ceramic grill',1980],['Clear worktop',0]]}
-    ],styles:[['Tropical',[0,0,0]],['Riviera',[1,1,1]],['Urban',[2,2,2]],['Breeze',[3,3,3]]]}
+       options:[['Gas barbecue',2490],['Pizza oven',3370],['Ceramic grill',1980],['Clear worktop',0]]},
+      {key:'terrace',name:'Ground cover',point:[.65,.90],crop:[1236,847,153],
+       options:[['Existing lawn',0],['Limestone gravel',1180],['Slate chips',1350],['Creeping thyme',1690]]},
+      {key:'sidebed',name:'Planting',point:[.08,.591],crop:[107,521,202],
+       options:[['Bird of paradise',0],['Hydrangeas',720],['Hibiscus',610],['Blue agave',840]]}
+    ],styles:[['Tropical',[0,0,0,0,0]],['Riviera',[1,1,1,0,0]],['Urban',[2,2,2,0,0]],['Breeze',[3,3,3,0,0]]]}
 ];
 const same = (a,b) => a.length===b.length&&a.every((n,i)=>n===b[i]);
 function valid(data,list=areas) {
@@ -66,6 +82,8 @@ for(const y of yards){
   y.undo=[];y.redo=[];
   try{
     const saved=JSON.parse(localStorage.getItem(storageKey(y)));
+    // Original saves predate the last two controls on each yard.
+    if(Array.isArray(saved) && saved.length===y.areas.length-2)saved.push(0,0);
     if(valid(saved,y.areas))y.selection=saved;
   }catch{}
 }
@@ -247,9 +265,7 @@ function switchYard(next){
   }
   yard=next;
   ({areas,styles,foundation,selection:chosen,undo:historyStack,redo:future,pan}=yard);
-  $('yard-name').textContent=yard.name;
   $('yard-switch').setAttribute('aria-label','Choose yard, current yard '+yard.name);
-  $('yard-thumb').src=cover(yard);
   $('style-title').innerHTML=icon('layers')+yard.title;
   $('styles').replaceChildren();
   $('markers').replaceChildren();
@@ -341,18 +357,25 @@ function layout(){
   const x=clamp(w/2-pan*pw,w-pw,0),y=(usable-ph)*.47;
   Object.assign($('photo').style,{width:pw+'px',height:ph+'px',transform:'translate3d('+x+'px,'+y+'px,0)'});
   $('stage').style.cursor=pw>w+2?'grab':'default';
+  const headerBottom=document.querySelector('header').getBoundingClientRect().bottom;
+  const stylesRight=document.querySelector('.styles').getBoundingClientRect().right;
+  const estimateLeft=document.querySelector('.estimate').getBoundingClientRect().left;
+  const placed=[];
   markers.forEach((el,i)=>{
     const [u,v]=areas[i].point;
-    const left=clamp(x+u*pw,el.offsetWidth/2+16,w-el.offsetWidth/2-16);
-    let top=clamp(y+v*ph,document.querySelector('header').getBoundingClientRect().bottom+32,usable-32);
-    if(!preview && (left<document.querySelector('.styles').getBoundingClientRect().right+el.offsetWidth/2 || left>document.querySelector('.estimate').getBoundingClientRect().left-el.offsetWidth/2)){
-      top=Math.min(top,dock.top-32);
-    }
-    if(small && yard.key==='driveway' && i===2)top=Math.min(top,Math.max(usable*.62,usable*.48+55));
-    if(small && i===4)top=Math.min(usable-42,top+15);
-    if(small && i===5)top=Math.min(usable-105,top);
-    if(small && yard.key==='grove' && i===1)top=Math.min(top,Math.max(105,usable*.27));
-    if(small && i===3)top=Math.min(top,usable*.637);
+    const half=el.offsetWidth/2;
+    const left=clamp(x+u*pw,half+14,w-half-14);
+    const overDock=small||left<stylesRight+half+8||left>estimateLeft-half-8;
+    const minY=headerBottom+30, maxY=overDock&&!preview?dock.top-31:usable-30;
+    const target=clamp(y+v*ph,minY,maxY);
+    // Panning can pin multiple offscreen markers to the same edge. Keep
+    // each tap target reachable, moving it only as far as necessary.
+    const gap=h<500?40:49;
+    const nearby=placed.filter(p=>Math.abs(p.left-left)<p.half+half+12);
+    const slots=[target,...nearby.flatMap(p=>[p.top-gap,p.top+gap])];
+    const top=slots.filter(t=>t>=minY && t<=maxY && nearby.every(p=>Math.abs(t-p.top)>=gap-.1))
+      .sort((a,b)=>Math.abs(a-target)-Math.abs(b-target))[0]??target;
+    placed.push({left,half,top});
     el.style.left=left+'px';el.style.top=top+'px';
   });
   const menu=$('picker');
@@ -365,8 +388,8 @@ function layout(){
   const placeRight=left+width+48<w && (left<w*.5 || left-width<48);
   // Give the selected feature room beside its menu, including wide patio sets.
   const rect=parts[areas[active].key];
-  const near=active===3?x+pw*.56:x+rect.left*pw/W;
-  const far=active===4?x+pw*.50:x+(rect.left+rect.width)*pw/W;
+  const near=areas[active].key==='ground'?x+pw*.56:x+rect.left*pw/W;
+  const far=areas[active].key==='path'?x+pw*.50:x+(rect.left+rect.width)*pw/W;
   let posX=placeRight?left+40:left-width-40;
   if(placeRight && far+width+24<w)posX=Math.max(posX,far+10);
   if(!placeRight && near>width+24)posX=Math.min(posX,near-width-10);

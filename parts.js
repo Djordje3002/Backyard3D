@@ -182,5 +182,101 @@ const parts = {
       "edge-2.webp",
       "edge-3.webp"
     ]
+  },
+  "terrace": {
+    "left": 340,
+    "top": 673,
+    "width": 1332,
+    "height": 268,
+    "files": [
+      null,
+      "terrace-1.webp",
+      "terrace-2.webp",
+      "terrace-3.webp"
+    ]
+  },
+  "sidebed": {
+    "left": 0,
+    "top": 250,
+    "width": 209,
+    "height": 525,
+    "files": [
+      null,
+      "sidebed-1.webp",
+      "sidebed-2.webp",
+      "sidebed-3.webp"
+    ]
+  },
+  "frontlawn": {
+    "left": 45,
+    "top": 578,
+    "width": 590,
+    "height": 363,
+    "files": [
+      null,
+      "frontlawn-1.webp",
+      "frontlawn-2.webp",
+      "frontlawn-3.webp"
+    ]
+  },
+  "door": {
+    "left": 758,
+    "top": 366,
+    "width": 172,
+    "height": 269,
+    "files": [
+      null,
+      "door-1.webp",
+      "door-2.webp",
+      "door-3.webp"
+    ]
+  },
+  "clearing": {
+    "left": 0,
+    "top": 550,
+    "width": 1396,
+    "height": 391,
+    "files": [
+      null,
+      "clearing-1.webp",
+      "clearing-2.webp",
+      "clearing-3.webp"
+    ]
+  },
+  "walk": {
+    "left": 1020,
+    "top": 463,
+    "width": 589,
+    "height": 478,
+    "files": [
+      null,
+      "walk-1.webp",
+      "walk-2.webp",
+      "walk-3.webp"
+    ]
+  },
+  "hanging": {
+    "left": 55,
+    "top": 50,
+    "width": 480,
+    "height": 365,
+    "files": [
+      null,
+      "hanging-1.webp",
+      "hanging-2.webp",
+      "hanging-3.webp"
+    ]
+  },
+  "canopy": {
+    "left": 1110,
+    "top": 0,
+    "width": 562,
+    "height": 438,
+    "files": [
+      null,
+      "canopy-1.webp",
+      "canopy-2.webp",
+      "canopy-3.webp"
+    ]
   }
 };

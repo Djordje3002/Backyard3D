@@ -1,16 +1,16 @@
 # Backyard3D
 
-[**Open the live designer**](https://djordje3002.github.io/Backyard3D/) and select **Choose yard** in the toolbar. Each space has four starting styles, editable features and an indicative AUD estimate. You can switch spaces without losing your edits or undo history during a visit.
+[**Open the live designer**](https://djordje3002.github.io/Backyard3D/) to explore four outdoor spaces. Each space has four starting styles, editable features and an indicative AUD estimate. You can switch spaces without losing your edits or undo history during a visit.
 
 | Backyard | Front driveway |
 | --- | --- |
 | ![Backyard](images/backyard-cover.webp) | ![Front driveway](images/driveway-style-0.webp) |
-| Change six areas from the path to the patio. | Choose paving, a parked car or an empty drive, and edge lights. Cars are for scale and add no cost. |
+| Change eight areas, including the path, patio, tree and hanging decor. | Choose paving, a parked car or an empty drive, edge lights, a lawn treatment and a front door. Cars are for scale and add no cost. |
 | **Woodland lounge** | **Outdoor kitchen** |
 | ![Woodland seating at dusk](images/firepit-style-0.webp) | ![Outdoor kitchen under a timber pergola](images/kitchen-style-0.webp) |
-| Mix overhead lights, cushion colours and a fire pit or coffee table. | Try different pergola finishes, furniture and cooking equipment. |
+| Choose overhead lights, cushions, a fire pit or coffee table, ground cover and a path. | Try pergola finishes, furniture, cooking equipment, planting and ground cover. |
 
-Each new space offers four options per feature, giving 64 combinations in each. Together with the original backyard, the designer offers **10,192 combinations**. Use **Save design** in each space you want to keep between visits.
+The driveway, woodland lounge and outdoor kitchen each offer five features with four options apiece, giving 1,024 combinations per space. Together with the original backyard, the designer offers **163,072 combinations**. Use **Save design** in each space you want to keep between visits.
 
 **[Download the offline designer](https://github.com/Djordje3002/Backyard3D/raw/refs/heads/main/Backyard3D.html)** · [Compare styles](#four-starting-points) · [Run locally](#run-locally) · [How it works](#how-it-works)
 
@@ -27,7 +27,7 @@ On a phone, tap an option to apply it and drag across the scene to see more of t
 
 ## Four starting points
 
-In the backyard, each preset sets all six areas at once. Any part can be replaced afterwards. Select a picture to see the full scene.
+In the backyard, each preset resets all eight areas at once. Any part can be replaced afterwards. Select a picture to see the full scene.
 
 | Coastal · $14,360 AUD | Native · $17,950 AUD |
 | --- | --- |
@@ -48,7 +48,7 @@ In the backyard, each preset sets all six areas at once. Any part can be replace
 | Pathway | Stepping stones, brick paving, golden gravel, cobblestones |
 | Planting | Daisies and salvia, feather grasses, agave garden, cottage flowers, lush ferns |
 
-The backyard’s **28 choices** produce **10,000 combinations**. The four presets are examples within that set.
+The backyard’s **36 choices** produce **160,000 combinations**. The four presets are examples within that set.
 
 ## Run locally
 
@@ -80,7 +80,7 @@ Each yard uses a single fixed camera angle. The visual depth comes from AI-gener
 
 ### Pricing and quote requests
 
-Each space has its own base cost. The original backyard adds a fixed **$3,850 AUD** for site preparation and the patio base to the six option prices. The figures are examples for comparing choices. They do not account for site measurements, access or local labour rates.
+Each space has its own base cost. The original backyard adds a fixed **$3,850 AUD** for site preparation and the patio base to the eight option prices. The figures are examples for comparing choices. They do not account for site measurements, access or local labour rates.
 
 **Request a quote** prepares an editable email draft or copies a project brief. The user adds a recipient and sends the email. The app has no automatic submission service.
 
@@ -100,7 +100,7 @@ When adding a choice, append the option and its filename at the same index. Pres
 
 ### Testing
 
-The test script enumerates all 10,192 selections, validates prices and overlay dimensions, checks embedded assets against the source files, and exercises the controls with simulated browser objects. It does not test visual alignment. For a visual check, try brick paving beside lawn and timber decking, then switch the foreground flowers while the path stays fixed.
+The test script enumerates all 163,072 selections, validates prices and overlay dimensions, checks embedded assets against the source files, and exercises the controls with simulated browser objects. It does not test visual alignment. For a visual check, try brick paving beside lawn and timber decking, then switch the foreground flowers while the path stays fixed.
 
 | Keyboard shortcut | Action |
 | --- | --- |
