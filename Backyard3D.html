@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#173e32">
 <title>Garden designer · Grove Landscapes</title>
 
-<style>:root{--ink:#172a22;--green:#153f32;--muted:#656f69;--gutter:clamp(16px,1.6vw,32px);--gap:16px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#65734b;font-synthesis:none}
+<style>:root{--ink:#172a22;--green:#153f32;--muted:#656f69;--gutter:clamp(16px,1.6vw,32px);--ease:cubic-bezier(.22,.75,.22,1);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#65734b;font-synthesis:none}
 *{box-sizing:border-box}
 body,h1,h2,p{margin:0}
 html,body,#designer{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
@@ -22,7 +22,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #6ec9ff;outline-offset:3p
 #designer,#stage,#photo,#markers,header,#dock,#picker,#exit{position:absolute}
 #designer,#stage,#markers{inset:0}
 #stage{overflow:hidden;touch-action:none}
-#photo{pointer-events:none}
+#photo{left:0;top:0;pointer-events:none;transition:transform .53s var(--ease);}
+#stage.dragging #photo,#stage.dragging .marker{transition:none}
 #scene{width:100%;height:100%;display:block}
 #markers{pointer-events:none}
 header{top:var(--gutter);left:var(--gutter);right:var(--gutter);height:74px;display:flex;align-items:center;justify-content:space-between;padding:0 16px 0 23px}
@@ -48,44 +49,58 @@ h2{font-size:.965rem;gap:8px;font-weight:550;letter-spacing:-.026em}
 h2 .icon{width:17px}
 #styles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:13px}
 .style{flex-direction:column;font-size:.8125rem;gap:8px;font-weight:450;color:#4d5952}
-.thumb{display:block;position:relative;width:clamp(78px,6.65vw,114px);aspect-ratio:1.68;border-radius:9px;transition:box-shadow .18s,transform .18s}
+.thumb{display:block;position:relative;width:clamp(78px,6.65vw,114px);aspect-ratio:1.68;border-radius:9px;transition:box-shadow .26s,transform .32s var(--ease)}
 .thumb img{border-radius:inherit;display:block;width:100%;height:100%;object-fit:cover}
-.style:hover .thumb{transform:translateY(-2px)}
+.style:hover .thumb{transform:translateY(-2px) scale(1.025)}
 .style[aria-pressed=true]{color:var(--green);font-weight:600}
 .style[aria-pressed=true] .thumb{box-shadow:0 0 0 2px white,0 0 0 4px var(--green)}
-.badge{width:19px;height:19px;border:1px solid #d6dbd6;border-radius:50%;display:grid;place-items:center;flex-shrink:0;color:transparent}
-.badge svg{width:14px;stroke-width:2.5}
+.badge{transition:background .22s,color .22s,border-color .22s,transform .28s var(--ease),opacity .22s;width:19px;height:19px;border:1px solid #d6dbd6;border-radius:50%;display:grid;place-items:center;flex-shrink:0;color:transparent}
+.badge svg{width:14px;stroke-width:2.5;transform:scale(.5);transition:transform .32s var(--ease)}
+[aria-pressed=true] .badge svg{transform:scale(1)}
 [aria-pressed=true] .badge{border-color:var(--green);background:var(--green);color:white}
-.style .badge{position:absolute;right:4px;top:4px;border-color:white;display:none}
-.style[aria-pressed=true] .badge{display:grid}
+.style .badge{position:absolute;right:4px;top:4px;border-color:white;opacity:0;transform:scale(.55)}
+.style[aria-pressed=true] .badge{opacity:1;transform:scale(1)}
 .estimate{width:222px;padding:18px;display:flex;flex-direction:column;gap:14px}
 #details{font-size:.875rem;gap:7px;color:#536059}
 #details:hover{color:var(--green);text-decoration:underline}
 #details .icon{width:15px;height:15px}
 .total{gap:7px;align-items:baseline;font-size:.75rem;color:#56645d;font-weight:500;line-height:1.2;margin-top:4px}
 .total strong{font-size:1.85rem;font-weight:550;letter-spacing:-.055em;color:var(--ink);font-variant-numeric:tabular-nums}
-.marker{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);border-radius:32px;font-size:.86rem;white-space:nowrap;gap:7px;background:#fffffff0;box-shadow:0 2px 8px #16291524,0 0 0 4px #ffffff45;padding:3px 14px 3px 3px;font-weight:500;backdrop-filter:blur(10px)}
-.marker .circle{background:white;width:31px;height:31px;display:grid;place-items:center;border-radius:50%;box-shadow:0 1px 4px #172a2221;transition:transform .25s,background .2s}
+.marker{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);border-radius:32px;font-size:.86rem;white-space:nowrap;gap:0;background:#fffffff0;box-shadow:0 2px 8px #16291524,0 0 0 4px #ffffff45;padding:3px;font-weight:500;backdrop-filter:blur(10px);transition:box-shadow .3s,transform .25s var(--ease),padding .3s var(--ease),left .53s var(--ease),top .53s var(--ease)}
+.marker .name{overflow:hidden;max-width:124px;margin:0 11px 0 7px;transition:opacity .18s .08s,max-width .32s var(--ease),margin .32s var(--ease)}
+@media(hover:hover) and (pointer:fine){
+ #markers:not(.open) .marker::after{content:attr(data-option);position:absolute;bottom:calc(100% + 10px);left:50%;background:#153f32f7;color:white;font-size:.78rem;border-radius:9px;padding:7px 11px;opacity:0;transform:translate(-50%,4px);pointer-events:none;transition:opacity .15s,transform .2s}
+ #markers:not(.open) .marker:is(:hover,:focus-visible)::after{opacity:1;transform:translate(-50%,0);transition-delay:.38s}
+}
+.marker .circle{background:white;width:31px;height:31px;display:grid;place-items:center;border-radius:50%;box-shadow:0 1px 4px #172a2221;transition:transform .32s var(--ease),background .2s,color .2s}
 .marker .icon{width:17px;height:17px;stroke-width:1.8}
 .marker:active:not(:disabled){transform:translate(-50%,-50%) scale(.97)}
 .marker:is(:hover,[aria-expanded=true]) .circle{background:var(--green);color:white}
 .marker[aria-expanded=true] .circle{transform:rotate(45deg)}
 .marker:hover{box-shadow:0 3px 11px #16291536,0 0 0 6px #ffffff60}
 #markers.open .marker{padding:2px}
-#markers.open .marker .name{display:none}
+#markers.open .marker .name{max-width:0;opacity:0;margin:0;transition:opacity .12s,max-width .3s var(--ease),margin .3s var(--ease)}
 #markers.open .marker[aria-expanded=true]{z-index:1}
-#picker{padding:9px;width:260px;animation:appear .18s ease-out;z-index:2;max-height:calc(100% - 110px);overflow:auto}
+#picker{padding:9px;width:260px;transition:opacity .19s,scale .26s var(--ease),translate .26s var(--ease),display .26s allow-discrete;z-index:2;max-height:calc(100% - 110px);overflow:auto}
+#picker[hidden]{opacity:0;scale:.965;translate:0 5px;pointer-events:none}
+#picker-total{display:none}
+@starting-style{#picker:not([hidden]){opacity:0;scale:.965;translate:0 7px}}
 @keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 .picker-head{padding:0 0 4px 10px;justify-content:space-between}
 #options{display:grid;gap:2px}
 .option{border-radius:12px;justify-content:flex-start;gap:12px;text-align:left;padding:8px 10px 8px 8px;font-size:.91rem;font-weight:500}
-.option canvas{width:44px;height:44px;border-radius:9px;background:#d6dfd3}
+.option canvas{transition:transform .35s var(--ease);width:44px;height:44px;border-radius:9px;background:#d6dfd3}
 .option .badge{margin-left:auto}
 .option small{display:block;font-size:.8125rem;margin-top:4px;color:var(--muted);font-weight:400}
 .option[aria-pressed=true]{background:#e9efe7}
-.option:hover{background:#eff2ec}
+.option:not([aria-pressed=true]):hover{background:#eff2ec}
+@media(hover:hover){.option:hover canvas{transform:scale(1.06)}}
+.option[aria-pressed=true] small{color:var(--green)}
 #exit{right:var(--gutter);top:var(--gutter);height:44px;padding:0 19px;border-radius:28px;font-size:.9rem}
-header,#dock,#markers{transition:opacity .22s}
+header,#dock,#markers{transition:opacity .25s,visibility .25s,translate .35s var(--ease)}
+.preview header{translate:0 -8px}
+.preview #dock{translate:0 8px}
+#exit:not([hidden]){animation:appear .25s var(--ease)}
 .preview :is(header,#dock,#markers){opacity:0;visibility:hidden}
 dialog{width:min(420px,calc(100vw - 30px));border:none;padding:24px;color:inherit;max-height:92dvh;overflow:auto}
 dialog[open]{animation:appear .2s ease}
@@ -135,7 +150,7 @@ dialog .primary,dialog .secondary{width:100%;margin-top:9px}
  nav button,#save{min-width:34px;width:34px;height:36px}
  #save{margin-left:3px;width:36px}
  nav .icon{width:17px}
- #dock{padding:14px;gap:12px;flex-direction:column;align-items:stretch;background:#fffffdf7;border-radius:18px;box-shadow:0 4px 24px #101e1626;bottom:max(12px,env(safe-area-inset-bottom));pointer-events:auto}
+ #dock{padding:15px 18px max(16px,env(safe-area-inset-bottom));gap:12px;flex-direction:column;align-items:stretch;background:#fffffd;border-radius:20px 20px 0 0;box-shadow:0 -4px 24px #101e161a;inset:auto 0 0;pointer-events:auto}
  #dock .surface{padding:0;width:100%;background:transparent;box-shadow:none;backdrop-filter:none}
  #styles{gap:11px;margin-top:10px}
  .thumb{width:100%;max-height:60px;min-height:33px}
@@ -147,14 +162,18 @@ dialog .primary,dialog .secondary{width:100%;margin-top:9px}
  .total{margin-top:1px;font-size:.66rem}
  .total strong{font-size:1.45rem}
  #quote{font-size:.84rem;height:40px;padding:0 14px}
- #picker{width:auto;left:var(--gutter);right:var(--gutter);bottom:max(var(--gutter),env(safe-area-inset-bottom));max-height:42dvh}
+ #picker{width:auto;left:0;right:0;bottom:0;max-height:45dvh;border-radius:20px 20px 0 0;padding:8px 12px max(14px,env(safe-area-inset-bottom));background:#fffffd}
+ #picker-total{display:block;margin-left:auto;color:var(--green);font-size:.85rem;font-weight:550;font-variant-numeric:tabular-nums}
+ #picker .picker-head{gap:8px}
+ #picker[hidden]{translate:0 20px;scale:1}
+ @starting-style{#picker:not([hidden]){translate:0 22px;scale:1}}
  #options{grid-template-columns:1fr 1fr}
  .option{padding:7px 4px;gap:7px;font-size:.81rem;line-height:1.1}
  .option canvas{width:34px;height:36px}
  .option small{font-size:.75rem}
  .option .badge{display:none}
  .option[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--green)}
- .editing #dock{visibility:hidden}
+ .editing #dock{opacity:0;visibility:hidden}
 }
 @media(max-height:600px) and (orientation:landscape){
  :root{--gutter:10px}
@@ -167,13 +186,14 @@ dialog .primary,dialog .secondary{width:100%;margin-top:9px}
  .thumb{width:55px;min-height:26px}
  #style-title,.style .badge,.style[aria-pressed=true] .badge{display:none}
  .style{font-size:.75rem;gap:5px}
- #dock{flex-direction:row;align-items:flex-end;background:none;box-shadow:none;pointer-events:none;padding:0}
+ #dock{inset:auto var(--gutter) var(--gutter);flex-direction:row;align-items:flex-end;background:none;box-shadow:none;pointer-events:none;padding:0}
  #dock .surface{background:#fffffff7;padding:11px;border:0;width:auto;border-radius:14px}
  #dock .estimate{flex-direction:row;align-items:center;gap:10px}
  #details{font-size:.75rem}
  .total strong{font-size:1.24rem}
  #quote{height:35px;font-size:.78rem;padding:0 10px}
- #picker{width:225px;max-height:calc(100% - 78px);right:auto;bottom:auto}
+ #picker{border-radius:15px;padding:8px;width:225px;max-height:calc(100% - 78px);right:auto;bottom:auto}
+ #picker-total{display:none}
  #options{grid-template-columns:auto}
  .option{padding:4px 8px;font-size:.8rem}
  .option canvas{width:32px;height:32px}
@@ -236,7 +256,7 @@ dialog .primary,dialog .secondary{width:100%;margin-top:9px}
     </section>
   </div>
   <section id="picker" class="surface" aria-labelledby="picker-title" hidden>
-    <div class="picker-head"><h2 id="picker-title"></h2><button id="close-picker" aria-label="Close choices"><svg class="icon"><use href="#close"/></svg></button></div>
+    <div class="picker-head"><h2 id="picker-title"></h2><span id="picker-total"></span><button id="close-picker" aria-label="Close choices"><svg class="icon"><use href="#close"/></svg></button></div>
     <div id="options"></div>
   </section>
   <button class="surface" id="exit" hidden><svg class="icon"><use href="#close"/></svg>Exit preview</button>
@@ -375,51 +395,91 @@ function photo(name){
 }
 const base=photo('grove.webp');
 const layers=areas.map(({key})=>parts[key].files.map(file=>file?photo(file):null));
-async function paint(canvas,state){
-  const [garden,...tiles]=await Promise.all([base,...state.map((id,i)=>layers[i][id])]);
+function loadScene(state) {
+  return Promise.all([base, ...state.map((id,i)=>layers[i][id])]);
+}
+function compose(canvas,[garden,...tiles]) {
   const context=canvas.getContext('2d');
   context.drawImage(garden,0,0);
   tiles.forEach((tile,i)=>{
-    if(tile){const rect=parts[areas[i].key];context.drawImage(tile,rect.left,rect.top);}
+    if(tile){
+      const rect=parts[areas[i].key];
+      context.drawImage(tile,rect.left,rect.top);
+    }
   });
   return canvas;
 }
-// Snapshot the visible frame before every transition, including interrupted previews.
-const from=makeCanvas(),to=makeCanvas();
-let frame, revision=0, displayed, shownPrice=total(chosen), priceFrame;
-async function display(state,instant=false){
-  if(displayed && same(displayed,state))return;
-  displayed=state;
-  const token=++revision;
-  const next=await paint(makeCanvas(),state);
-  if(token!==revision)return;
-  cancelAnimationFrame(frame);
-  from.getContext('2d').drawImage(scene,0,0);
-  to.getContext('2d').drawImage(next,0,0);
-  const start=performance.now();
-  function step(now){
-    const t=instant||reduced.matches?1:clamp((now-start)/340,0,1);
-    if(t<1)ctx.drawImage(from,0,0);
-    ctx.globalAlpha=t*t*(3-2*t);
-    ctx.drawImage(to,0,0);
-    ctx.globalAlpha=1;
-    if(t<1)frame=requestAnimationFrame(step);
-  }
-  step(start);
+async function paint(canvas,state) {
+  return compose(canvas,await loadScene(state));
 }
-function price(state){
+
+// The canvas underneath is always the new design. Only the opacity of the
+// previous frame animates, so the browser can blend the two without repainting.
+const previous=makeCanvas();
+previous.setAttribute('aria-hidden','true');
+Object.assign(previous.style,{position:'absolute',inset:'0',width:'100%',height:'100%',opacity:'0'});
+$('photo').append(previous);
+const previousCtx=previous.getContext('2d');
+let fade, requested, rendered, revision=0;
+let priceFrame, priceTarget, shownPrice=total(chosen);
+function price(state,duration) {
+  const target=total(state);
+  if(target===priceTarget)return;
+  priceTarget=target;
   cancelAnimationFrame(priceFrame);
-  const target=total(state),initial=shownPrice,start=performance.now();
-  function update(now){
-    const t=reduced.matches?1:clamp((now-start)/270,0,1);
+  const initial=shownPrice, start=performance.now();
+  function update(now) {
+    const t=duration&&!reduced.matches?clamp((now-start)/duration,0,1):1;
     shownPrice=target+(initial-target)*(1-t)**3;
-    $('price').textContent=money(shownPrice);
-    if(t<1 && Math.abs(shownPrice-target)>.1)priceFrame=requestAnimationFrame(update);
-    else $('price').textContent=money(target);
+    const value=money(shownPrice);
+    if($('price').textContent!==value) {
+      $('price').textContent=value;
+      if($('picker-total'))$('picker-total').textContent=value+' AUD';
+    }
+    if(t<1)priceFrame=requestAnimationFrame(update);
   }
   update(start);
 }
-function show(state){display(state);price(state)}
+async function display(state) {
+  if(requested && same(requested,state))return;
+  requested=state;
+  const token=++revision;
+  const images=await loadScene(state);
+  if(token!==revision || (rendered && same(rendered,state)))return;
+  const changed=rendered?state.filter((id,i)=>id!==rendered[i]).length:0;
+  const animate=changed && !reduced.matches && previous.animate;
+  const duration=changed>1?720:540;
+
+  if(fade) {
+    // Freeze an interrupted transition at its current eased opacity. Restarting
+    // from the last selected option would flash when scrubbing through previews.
+    const progress=fade.effect.getComputedTiming().progress ?? 1;
+    if(animate && progress<1) {
+      ctx.globalAlpha=1-progress;
+      ctx.drawImage(previous,0,0);
+      ctx.globalAlpha=1;
+    }
+    fade.cancel();
+    fade=null;
+  }
+  if(animate)previousCtx.drawImage(scene,0,0);
+  compose(scene,images);
+  rendered=state;
+  if(animate) {
+    const transition=previous.animate([{opacity:1},{opacity:0}],{
+      duration,easing:'cubic-bezier(.24,.08,.22,1)'
+    });
+    fade=transition;
+    transition.onfinish=()=>{if(fade===transition)fade=null;};
+  }
+}
+let hoverTimer;
+function show(state) {
+  clearTimeout(hoverTimer);
+  const multiple=requested && state.filter((id,i)=>id!==requested[i]).length>1;
+  price(state,requested?(multiple?540:410):0);
+  display(state);
+}
 function sync(){
   show(chosen);
   $('back').disabled=!historyStack.length;
@@ -428,7 +488,7 @@ function sync(){
   markers.forEach((el,i)=>{
     const title=areas[i].name+' · '+areas[i].options[chosen[i]][0];
     el.setAttribute('aria-label',title);
-    el.title=title;
+    el.setAttribute('data-option',areas[i].options[chosen[i]][0]);
   });
   scene.setAttribute('aria-label','Garden with '+chosen.map((n,i)=>areas[i].options[n][0].toLowerCase()).join(', '));
   if(active>=0)Array.from($('options').children).forEach((el,i)=>el.setAttribute('aria-pressed',chosen[active]===i));
@@ -453,11 +513,24 @@ function addButton(target,cls,html){
   const button=document.createElement('button');
   button.className=cls;button.innerHTML=html;$(target).append(button);return button;
 }
-function withPreview(el,getState){
-  el.onpointerenter=e=>{if(e.pointerType==='mouse')show(getState());};
-  el.onpointerleave=e=>{if(e.pointerType==='mouse')show(chosen);};
-  el.onfocus=()=>{if(el.matches(':focus-visible'))show(getState());};
-  el.onblur=()=>show(chosen);
+function withPreview(el,getState) {
+  function queue(state,delay) {
+    clearTimeout(hoverTimer);
+    if(reduced.matches)show(state);
+    else hoverTimer=setTimeout(()=>show(state),delay);
+  }
+  // Ignore incidental flyovers. A neighbouring row takes over the pending
+  // preview without returning to the committed design in the gap between rows.
+  el.onpointerenter=e=>{if(e.pointerType==='mouse')queue(getState(),65);};
+  el.onpointerleave=e=>{
+    if(e.pointerType==='mouse' && !el.closest?.('[hidden]'))queue(chosen,105);
+  };
+  let keyboardPreview=false;
+  el.onfocus=()=>{
+    keyboardPreview=el.matches(':focus-visible');
+    if(keyboardPreview)show(getState());
+  };
+  el.onblur=()=>{if(keyboardPreview)queue(chosen,85);keyboardPreview=false;};
 }
 const styleButtons=styles.map(([name,state],i)=>{
   const el=addButton('styles','style','<span class="thumb"><img alt="" src="'+url('style-'+i+'.webp')+'">'+badge+'</span>'+name);
@@ -520,11 +593,11 @@ let pan=.49,drag=null;
 function layout(){
   const w=innerWidth,h=innerHeight,small=bottomSheet.matches;
   const dock=$('dock').getBoundingClientRect();
-  const usable=small&&!preview?dock.top+12:h;
+  const usable=small&&!preview?($('dock').offsetTop ?? dock.top)+24:h;
   const ph=Math.max(usable,w/2.12);
   const pw=Math.max(w,ph*(small?1.49:1.55));
   const x=clamp(w/2-pan*pw,w-pw,0),y=(usable-ph)*.47;
-  Object.assign($('photo').style,{width:pw+'px',height:ph+'px',top:y+'px',left:x+'px'});
+  Object.assign($('photo').style,{width:pw+'px',height:ph+'px',transform:'translate3d('+x+'px,'+y+'px,0)'});
   $('stage').style.cursor=pw>w+2?'grab':'default';
   markers.forEach((el,i)=>{
     const [u,v]=areas[i].point;
@@ -541,21 +614,34 @@ function layout(){
   });
   const menu=$('picker');
   if(active<0)return;
-  if(small){menu.style.left='';menu.style.top='';return;}
-  const anchor=markers[active].getBoundingClientRect();
-  const left=anchor.left+anchor.width/2,top=anchor.top+anchor.height/2;
+  menu.style.minHeight=small?Math.min($('dock').offsetHeight,h*.45)+'px':'';
+  if(small){menu.style.left='';menu.style.top='';menu.style.transformOrigin='bottom center';return;}
+  const anchor=markers[active];
+  const left=parseFloat(anchor.style.left),top=parseFloat(anchor.style.top);
   const width=menu.offsetWidth,height=menu.offsetHeight;
   const placeRight=left+width+48<w && (left<w*.5 || left-width<48);
-  const posX=clamp(placeRight?left+36:left-width-36,12,w-width-12);
+  // Give the selected feature room beside its menu, including wide patio sets.
+  const rect=parts[areas[active].key];
+  const near=active===3?x+pw*.56:x+rect.left*pw/W;
+  const far=active===4?x+pw*.50:x+(rect.left+rect.width)*pw/W;
+  let posX=placeRight?left+40:left-width-40;
+  if(placeRight && far+width+24<w)posX=Math.max(posX,far+10);
+  if(!placeRight && near>width+24)posX=Math.min(posX,near-width-10);
+  posX=clamp(posX,12,w-width-12);
   const minY=document.querySelector('header').getBoundingClientRect().bottom+8;
-  const posY=clamp(top-height/2,minY,h-height-12);
+  const overDock=posX<document.querySelector('.styles').getBoundingClientRect().right+8 ||
+      posX+width>document.querySelector('.estimate').getBoundingClientRect().left-8;
+  const limit=overDock && dock.top-height-10>=minY?dock.top-10:h-12;
+  const posY=clamp(top-height/2,minY,limit-height);
   menu.style.left=posX+'px';menu.style.top=posY+'px';
+  menu.style.transformOrigin=(placeRight?'left ':'right ')+clamp(top-posY,0,height)+'px';
 }
 addEventListener('resize',layout);
 $('stage').addEventListener('pointerdown',e=>{
   if(e.target.closest('button') || $('photo').offsetWidth<=innerWidth)return;
   const width=$('photo').offsetWidth;
-  drag={x:e.clientX,pan:(innerWidth/2-$('photo').offsetLeft)/width};
+  drag={x:e.clientX,pan:(innerWidth/2-$('photo').getBoundingClientRect().left)/width};
+  $('stage').classList.add('dragging');
   $('stage').setPointerCapture(e.pointerId);
 });
 $('stage').onpointermove=e=>{
@@ -563,9 +649,9 @@ $('stage').onpointermove=e=>{
   const width=$('photo').offsetWidth;
   pan=clamp(drag.pan+(drag.x-e.clientX)/width,innerWidth/(2*width),1-innerWidth/(2*width));layout();
 };
-$('stage').onlostpointercapture=()=>drag=null;
+$('stage').onlostpointercapture=()=>{drag=null;$('stage').classList.remove('dragging');};
 function togglePreview(){
-  closePicker();preview=!preview;
+  closePicker();show(chosen);preview=!preview;
   $('designer').classList.toggle('preview',preview);
   $('exit').hidden=!preview;
   layout();
@@ -581,7 +667,7 @@ document.addEventListener('keydown',e=>{
   }
 });
 function popup(title,body){
-  closePicker();
+  closePicker();show(chosen);
   $('dialog-title').textContent=title;
   $('content').innerHTML=body;
   $('dialog').showModal();
@@ -628,7 +714,7 @@ $('quote').onclick=async()=>{
   const thumb=await paint(makeCanvas(),chosen);
   $('summary')?.append(thumb);
 };
-display(chosen,true);sync();layout();
+sync();layout();
 </script>
 </body>
 </html>

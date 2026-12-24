@@ -3,7 +3,10 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=fs.readFileSync(__dirname+'/Backyard3D.html','utf8');
 const script=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
 const store=new Map();
-function run(width,height){
+function run(width,height,motion=false){
+  const transitions=[], timers=new Map(), blends=[];
+  let timerId=0;
+  function flush(){for(const [id,cb] of timers){timers.delete(id);cb();}}
   const elements=new Map();
   const rect={top:height-172,bottom:94,right:434,left:width-230,width:40,height:40};
   class El{
@@ -17,21 +20,29 @@ function run(width,height){
     set innerHTML(str){for(const m of str.matchAll(/id="([\w-]+)"/g))elements.set(m[1],new El())}
     replaceChildren(){this.children=[]}
     click(){if(!this.disabled)this.onclick({detail:1})}
-    getContext(){return {drawImage(img){assert(img)},scale(){},translate(){}}}
+    animate(frames,timing){
+      const animation={frames,timing,cancelled:false,cancel(){this.cancelled=true;},
+        effect:{getComputedTiming:()=>({progress:.35})}};
+      transitions.push(animation);
+      return animation;
+    }
+    getContext(){return {globalAlpha:1,drawImage(img){assert(img);if(this.globalAlpha<1)blends.push(this.globalAlpha)},scale(){},translate(){}}}
     focus(){}
     addEventListener(){}
   }
   for(const m of html.matchAll(/id="([\w-]+)"/g))elements.set(m[1],new El());
   const scope={console,performance,innerWidth:width,innerHeight:height,
+    clearTimeout:id=>timers.delete(id),setTimeout:cb=>{timers.set(++timerId,cb);return timerId;},
+    requestAnimationFrame:fn=>{fn(performance.now()+1000);return 1;},
     document:{getElementById:id=>elements.get(id),createElement:()=>new El(),addEventListener(){},querySelector:()=>new El()},
-    matchMedia:q=>({matches:q.includes('reduced-motion')||q.includes('max-width:700')&&width<=700}),
+    matchMedia:q=>({matches:(!motion&&q.includes('reduced-motion'))||q.includes('max-width:700')&&width<=700}),
     localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},
     cancelAnimationFrame(){},addEventListener(){},
     Image:class{async decode(){assert(this.src.startsWith('data:image/webp;base64,'))}}
   };
   vm.createContext(scope);
   vm.runInContext(script+'\n globalThis.test={areas,styles,total,parts,imagesInline,markers,styleButtons,valid,chosen:()=>chosen,preview:()=>preview,$}',scope);
-  return scope.test;
+  return {...scope.test,transitions,flush,blends};
 }
 (async()=>{
  const t=run(1440,900),{$,areas,parts,styles,imagesInline}=t;
@@ -77,5 +88,33 @@ function run(width,height){
  assert.deepEqual(Array.from(mobile.chosen()),Array.from(t.chosen()));
  mobile.$('revert').click();assert.equal(mobile.chosen(),mobile.styles[0][1]);
  mobile.markers.forEach((b,i)=>{b.click();mobile.$('options').children[1].click();assert.equal(mobile.chosen()[i],1);mobile.$('close-picker').click()});
- console.log({count,low,high,totalPhotos:Object.keys(imagesInline).length,options:areas.map(a=>a.options.length),controls:'passed'});
+ // Test fast mouse travel, interruptions and settling without a real-time clock.
+ assert.equal(t.transitions.length,0,'Reduced motion must skip animation');
+ store.clear();
+ const live=run(1440,900,true);
+ const tick=()=>new Promise(resolve=>setImmediate(resolve));
+ const mouse={pointerType:'mouse'};
+ await tick();
+ live.markers[0].click();
+ const [,dining,fire]=live.$('options').children;
+ dining.onpointerenter(mouse);
+ dining.onpointerleave(mouse);
+ fire.onpointerenter(mouse);
+ live.flush();await tick();
+ assert.equal(live.transitions.length,1,'Skip options crossed in passing');
+ assert.equal(live.$('price').textContent,'$18,050');
+ fire.onpointerleave(mouse);
+ dining.onpointerenter(mouse);
+ live.flush();await tick();
+ assert(live.transitions[0].cancelled);
+ assert.deepEqual(live.blends,[.65],'Carry the visible blend into the next preview');
+ assert.equal(live.$('price').textContent,'$15,570');
+ dining.click();dining.onpointerleave(mouse);live.flush();await tick();
+ assert.equal(live.transitions.length,2,'Clicking the preview should not restart it');
+ live.$('close-picker').click();
+ live.styleButtons[3].click();await tick();
+ assert(live.transitions[2].timing.duration>live.transitions[1].timing.duration);
+ live.$('back').click();await tick();
+ assert.equal(live.$('price').textContent,'$15,570');
+ console.log({count,low,high,motion:'passed',totalPhotos:Object.keys(imagesInline).length,options:areas.map(a=>a.options.length),controls:'passed'});
 })();

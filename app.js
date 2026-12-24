@@ -48,51 +48,91 @@ function photo(name){
 }
 const base=photo('grove.webp');
 const layers=areas.map(({key})=>parts[key].files.map(file=>file?photo(file):null));
-async function paint(canvas,state){
-  const [garden,...tiles]=await Promise.all([base,...state.map((id,i)=>layers[i][id])]);
+function loadScene(state) {
+  return Promise.all([base, ...state.map((id,i)=>layers[i][id])]);
+}
+function compose(canvas,[garden,...tiles]) {
   const context=canvas.getContext('2d');
   context.drawImage(garden,0,0);
   tiles.forEach((tile,i)=>{
-    if(tile){const rect=parts[areas[i].key];context.drawImage(tile,rect.left,rect.top);}
+    if(tile){
+      const rect=parts[areas[i].key];
+      context.drawImage(tile,rect.left,rect.top);
+    }
   });
   return canvas;
 }
-// Snapshot the visible frame before every transition, including interrupted previews.
-const from=makeCanvas(),to=makeCanvas();
-let frame, revision=0, displayed, shownPrice=total(chosen), priceFrame;
-async function display(state,instant=false){
-  if(displayed && same(displayed,state))return;
-  displayed=state;
-  const token=++revision;
-  const next=await paint(makeCanvas(),state);
-  if(token!==revision)return;
-  cancelAnimationFrame(frame);
-  from.getContext('2d').drawImage(scene,0,0);
-  to.getContext('2d').drawImage(next,0,0);
-  const start=performance.now();
-  function step(now){
-    const t=instant||reduced.matches?1:clamp((now-start)/340,0,1);
-    if(t<1)ctx.drawImage(from,0,0);
-    ctx.globalAlpha=t*t*(3-2*t);
-    ctx.drawImage(to,0,0);
-    ctx.globalAlpha=1;
-    if(t<1)frame=requestAnimationFrame(step);
-  }
-  step(start);
+async function paint(canvas,state) {
+  return compose(canvas,await loadScene(state));
 }
-function price(state){
+
+// The canvas underneath is always the new design. Only the opacity of the
+// previous frame animates, so the browser can blend the two without repainting.
+const previous=makeCanvas();
+previous.setAttribute('aria-hidden','true');
+Object.assign(previous.style,{position:'absolute',inset:'0',width:'100%',height:'100%',opacity:'0'});
+$('photo').append(previous);
+const previousCtx=previous.getContext('2d');
+let fade, requested, rendered, revision=0;
+let priceFrame, priceTarget, shownPrice=total(chosen);
+function price(state,duration) {
+  const target=total(state);
+  if(target===priceTarget)return;
+  priceTarget=target;
   cancelAnimationFrame(priceFrame);
-  const target=total(state),initial=shownPrice,start=performance.now();
-  function update(now){
-    const t=reduced.matches?1:clamp((now-start)/270,0,1);
+  const initial=shownPrice, start=performance.now();
+  function update(now) {
+    const t=duration&&!reduced.matches?clamp((now-start)/duration,0,1):1;
     shownPrice=target+(initial-target)*(1-t)**3;
-    $('price').textContent=money(shownPrice);
-    if(t<1 && Math.abs(shownPrice-target)>.1)priceFrame=requestAnimationFrame(update);
-    else $('price').textContent=money(target);
+    const value=money(shownPrice);
+    if($('price').textContent!==value) {
+      $('price').textContent=value;
+      if($('picker-total'))$('picker-total').textContent=value+' AUD';
+    }
+    if(t<1)priceFrame=requestAnimationFrame(update);
   }
   update(start);
 }
-function show(state){display(state);price(state)}
+async function display(state) {
+  if(requested && same(requested,state))return;
+  requested=state;
+  const token=++revision;
+  const images=await loadScene(state);
+  if(token!==revision || (rendered && same(rendered,state)))return;
+  const changed=rendered?state.filter((id,i)=>id!==rendered[i]).length:0;
+  const animate=changed && !reduced.matches && previous.animate;
+  const duration=changed>1?720:540;
+
+  if(fade) {
+    // Freeze an interrupted transition at its current eased opacity. Restarting
+    // from the last selected option would flash when scrubbing through previews.
+    const progress=fade.effect.getComputedTiming().progress ?? 1;
+    if(animate && progress<1) {
+      ctx.globalAlpha=1-progress;
+      ctx.drawImage(previous,0,0);
+      ctx.globalAlpha=1;
+    }
+    fade.cancel();
+    fade=null;
+  }
+  if(animate)previousCtx.drawImage(scene,0,0);
+  compose(scene,images);
+  rendered=state;
+  if(animate) {
+    const transition=previous.animate([{opacity:1},{opacity:0}],{
+      duration,easing:'cubic-bezier(.24,.08,.22,1)'
+    });
+    fade=transition;
+    transition.onfinish=()=>{if(fade===transition)fade=null;};
+  }
+}
+let hoverTimer;
+function show(state) {
+  clearTimeout(hoverTimer);
+  const multiple=requested && state.filter((id,i)=>id!==requested[i]).length>1;
+  price(state,requested?(multiple?540:410):0);
+  display(state);
+}
 function sync(){
   show(chosen);
   $('back').disabled=!historyStack.length;
@@ -101,7 +141,7 @@ function sync(){
   markers.forEach((el,i)=>{
     const title=areas[i].name+' · '+areas[i].options[chosen[i]][0];
     el.setAttribute('aria-label',title);
-    el.title=title;
+    el.setAttribute('data-option',areas[i].options[chosen[i]][0]);
   });
   scene.setAttribute('aria-label','Garden with '+chosen.map((n,i)=>areas[i].options[n][0].toLowerCase()).join(', '));
   if(active>=0)Array.from($('options').children).forEach((el,i)=>el.setAttribute('aria-pressed',chosen[active]===i));
@@ -126,11 +166,24 @@ function addButton(target,cls,html){
   const button=document.createElement('button');
   button.className=cls;button.innerHTML=html;$(target).append(button);return button;
 }
-function withPreview(el,getState){
-  el.onpointerenter=e=>{if(e.pointerType==='mouse')show(getState());};
-  el.onpointerleave=e=>{if(e.pointerType==='mouse')show(chosen);};
-  el.onfocus=()=>{if(el.matches(':focus-visible'))show(getState());};
-  el.onblur=()=>show(chosen);
+function withPreview(el,getState) {
+  function queue(state,delay) {
+    clearTimeout(hoverTimer);
+    if(reduced.matches)show(state);
+    else hoverTimer=setTimeout(()=>show(state),delay);
+  }
+  // Ignore incidental flyovers. A neighbouring row takes over the pending
+  // preview without returning to the committed design in the gap between rows.
+  el.onpointerenter=e=>{if(e.pointerType==='mouse')queue(getState(),65);};
+  el.onpointerleave=e=>{
+    if(e.pointerType==='mouse' && !el.closest?.('[hidden]'))queue(chosen,105);
+  };
+  let keyboardPreview=false;
+  el.onfocus=()=>{
+    keyboardPreview=el.matches(':focus-visible');
+    if(keyboardPreview)show(getState());
+  };
+  el.onblur=()=>{if(keyboardPreview)queue(chosen,85);keyboardPreview=false;};
 }
 const styleButtons=styles.map(([name,state],i)=>{
   const el=addButton('styles','style','<span class="thumb"><img alt="" src="'+url('style-'+i+'.webp')+'">'+badge+'</span>'+name);
@@ -193,11 +246,11 @@ let pan=.49,drag=null;
 function layout(){
   const w=innerWidth,h=innerHeight,small=bottomSheet.matches;
   const dock=$('dock').getBoundingClientRect();
-  const usable=small&&!preview?dock.top+12:h;
+  const usable=small&&!preview?($('dock').offsetTop ?? dock.top)+24:h;
   const ph=Math.max(usable,w/2.12);
   const pw=Math.max(w,ph*(small?1.49:1.55));
   const x=clamp(w/2-pan*pw,w-pw,0),y=(usable-ph)*.47;
-  Object.assign($('photo').style,{width:pw+'px',height:ph+'px',top:y+'px',left:x+'px'});
+  Object.assign($('photo').style,{width:pw+'px',height:ph+'px',transform:'translate3d('+x+'px,'+y+'px,0)'});
   $('stage').style.cursor=pw>w+2?'grab':'default';
   markers.forEach((el,i)=>{
     const [u,v]=areas[i].point;
@@ -214,21 +267,34 @@ function layout(){
   });
   const menu=$('picker');
   if(active<0)return;
-  if(small){menu.style.left='';menu.style.top='';return;}
-  const anchor=markers[active].getBoundingClientRect();
-  const left=anchor.left+anchor.width/2,top=anchor.top+anchor.height/2;
+  menu.style.minHeight=small?Math.min($('dock').offsetHeight,h*.45)+'px':'';
+  if(small){menu.style.left='';menu.style.top='';menu.style.transformOrigin='bottom center';return;}
+  const anchor=markers[active];
+  const left=parseFloat(anchor.style.left),top=parseFloat(anchor.style.top);
   const width=menu.offsetWidth,height=menu.offsetHeight;
   const placeRight=left+width+48<w && (left<w*.5 || left-width<48);
-  const posX=clamp(placeRight?left+36:left-width-36,12,w-width-12);
+  // Give the selected feature room beside its menu, including wide patio sets.
+  const rect=parts[areas[active].key];
+  const near=active===3?x+pw*.56:x+rect.left*pw/W;
+  const far=active===4?x+pw*.50:x+(rect.left+rect.width)*pw/W;
+  let posX=placeRight?left+40:left-width-40;
+  if(placeRight && far+width+24<w)posX=Math.max(posX,far+10);
+  if(!placeRight && near>width+24)posX=Math.min(posX,near-width-10);
+  posX=clamp(posX,12,w-width-12);
   const minY=document.querySelector('header').getBoundingClientRect().bottom+8;
-  const posY=clamp(top-height/2,minY,h-height-12);
+  const overDock=posX<document.querySelector('.styles').getBoundingClientRect().right+8 ||
+      posX+width>document.querySelector('.estimate').getBoundingClientRect().left-8;
+  const limit=overDock && dock.top-height-10>=minY?dock.top-10:h-12;
+  const posY=clamp(top-height/2,minY,limit-height);
   menu.style.left=posX+'px';menu.style.top=posY+'px';
+  menu.style.transformOrigin=(placeRight?'left ':'right ')+clamp(top-posY,0,height)+'px';
 }
 addEventListener('resize',layout);
 $('stage').addEventListener('pointerdown',e=>{
   if(e.target.closest('button') || $('photo').offsetWidth<=innerWidth)return;
   const width=$('photo').offsetWidth;
-  drag={x:e.clientX,pan:(innerWidth/2-$('photo').offsetLeft)/width};
+  drag={x:e.clientX,pan:(innerWidth/2-$('photo').getBoundingClientRect().left)/width};
+  $('stage').classList.add('dragging');
   $('stage').setPointerCapture(e.pointerId);
 });
 $('stage').onpointermove=e=>{
@@ -236,9 +302,9 @@ $('stage').onpointermove=e=>{
   const width=$('photo').offsetWidth;
   pan=clamp(drag.pan+(drag.x-e.clientX)/width,innerWidth/(2*width),1-innerWidth/(2*width));layout();
 };
-$('stage').onlostpointercapture=()=>drag=null;
+$('stage').onlostpointercapture=()=>{drag=null;$('stage').classList.remove('dragging');};
 function togglePreview(){
-  closePicker();preview=!preview;
+  closePicker();show(chosen);preview=!preview;
   $('designer').classList.toggle('preview',preview);
   $('exit').hidden=!preview;
   layout();
@@ -254,7 +320,7 @@ document.addEventListener('keydown',e=>{
   }
 });
 function popup(title,body){
-  closePicker();
+  closePicker();show(chosen);
   $('dialog-title').textContent=title;
   $('content').innerHTML=body;
   $('dialog').showModal();
@@ -301,4 +367,4 @@ $('quote').onclick=async()=>{
   const thumb=await paint(makeCanvas(),chosen);
   $('summary')?.append(thumb);
 };
-display(chosen,true);sync();layout();
+sync();layout();
