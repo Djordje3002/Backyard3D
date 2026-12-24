@@ -193,3 +193,50 @@ dialog .primary,dialog .secondary{width:100%;margin-top:9px}
 }
 @media(max-width:360px){#quote{font-size:.76rem;padding:0 10px}.brand svg{width:23px}nav button{min-width:31px;width:31px}#dock{padding:11px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* The current yard doubles as the switcher, leaving the photo unobstructed. */
+#yard-switch{padding:5px 12px 5px 5px;gap:11px;background:#f1f4ef;border:1px solid #dce4da;border-radius:14px;text-align:left;color:var(--green);font-size:1rem;font-weight:550;line-height:1.18;letter-spacing:-.025em;white-space:nowrap}
+#yard-switch:hover{background:#e4ece1}
+#yard-switch small{display:block;color:#5c6c61;font-size:.7rem;font-weight:450;letter-spacing:0;margin-bottom:2px}
+#yard-switch img{width:56px;height:42px;border-radius:9px;object-fit:cover}
+#yard-switch .icon{margin-left:5px;width:17px}
+#dialog:has(#yards){width:min(580px,calc(100vw - 28px))}
+#yards{display:grid;grid-template-columns:1fr 1fr;gap:18px 16px;padding:4px 0 0}
+.yard{flex-direction:column;align-items:flex-start;gap:10px;font-size:.94rem;font-weight:500}
+.yard>span{width:100%;position:relative;border-radius:12px;transition:transform .28s var(--ease),box-shadow .25s}
+.yard img{border-radius:inherit;width:100%;aspect-ratio:1.78;object-fit:cover;display:block}
+.yard[aria-pressed=true]>span{box-shadow:0 0 0 2px white,0 0 0 4px var(--green)}
+.yard .badge{position:absolute;top:8px;right:8px;border-color:white;opacity:0;width:23px;height:23px}
+.yard[aria-pressed=true] .badge{opacity:1}
+.yard:hover>span{transform:translateY(-2px)}
+@media(min-width:1081px) and (max-width:1200px){h1{left:45%}}
+@media(max-width:1080px){h1{left:37%}#yard-switch img{width:46px;height:36px}}
+@media(max-width:920px){h1{left:46%}}
+@media(max-width:700px),(max-aspect-ratio:4/5){
+ h1{display:block;position:static;transform:none;margin-right:auto}
+ .identity{margin-right:9px}
+ .location,.brand div,#yard-switch img{display:none}
+ #yard-switch{padding:6px 9px;gap:4px;font-size:.85rem;border-radius:10px}
+ #yard-switch small{font-size:.64rem}
+ #yard-switch .icon{margin:0;width:14px}
+ #dialog:has(#yards){padding:18px}
+ #yards{gap:16px 12px}
+ .yard{font-size:.82rem}
+}
+@media(max-width:430px){
+ .identity{display:none}
+ #yard-switch{font-size:.79rem;padding:5px 6px}
+ nav{gap:0}
+}
+@media(max-width:355px){
+ #yard-switch{font-size:.74rem;letter-spacing:-.04em}
+ #revert{min-width:26px;width:26px}
+ nav button,#save{min-width:28px;width:28px}
+}
+@media(max-height:600px) and (orientation:landscape){
+ #yard-switch{padding:3px 8px;font-size:.85rem}
+ #yard-switch small,#yard-switch img{display:none}
+ #dialog:has(#yards){width:min(95vw,750px);padding:18px}
+ #yards{grid-template-columns:repeat(4,1fr)}
+ .yard{font-size:.78rem}
+}

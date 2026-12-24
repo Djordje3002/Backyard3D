@@ -74,5 +74,113 @@ const parts = {
       "planting-3.webp",
       "planting-4.webp"
     ]
+  },
+  "roof": {
+    "left": 0,
+    "top": 0,
+    "width": 1525,
+    "height": 308,
+    "files": [
+      null,
+      "roof-1.webp",
+      "roof-2.webp",
+      "roof-3.webp"
+    ]
+  },
+  "dining": {
+    "left": 249,
+    "top": 415,
+    "width": 848,
+    "height": 449,
+    "files": [
+      null,
+      "dining-1.webp",
+      "dining-2.webp",
+      "dining-3.webp"
+    ]
+  },
+  "grill": {
+    "left": 1156,
+    "top": 274,
+    "width": 320,
+    "height": 416,
+    "files": [
+      null,
+      "grill-1.webp",
+      "grill-2.webp",
+      "grill-3.webp"
+    ]
+  },
+  "lighting": {
+    "left": 250,
+    "top": 0,
+    "width": 1030,
+    "height": 326,
+    "files": [
+      null,
+      "lighting-1.webp",
+      "lighting-2.webp",
+      "lighting-3.webp"
+    ]
+  },
+  "seating": {
+    "left": 286,
+    "top": 344,
+    "width": 935,
+    "height": 170,
+    "files": [
+      null,
+      "seating-1.webp",
+      "seating-2.webp",
+      "seating-3.webp"
+    ]
+  },
+  "bowl": {
+    "left": 563,
+    "top": 416,
+    "width": 390,
+    "height": 195,
+    "files": [
+      "bowl-0.webp",
+      "bowl-1.webp",
+      "bowl-2.webp",
+      "bowl-3.webp"
+    ]
+  },
+  "paving": {
+    "left": 0,
+    "top": 620,
+    "width": 1672,
+    "height": 321,
+    "files": [
+      null,
+      "paving-1.webp",
+      "paving-2.webp",
+      "paving-3.webp"
+    ]
+  },
+  "vehicle": {
+    "left": 1050,
+    "top": 448,
+    "width": 351,
+    "height": 254,
+    "files": [
+      "vehicle-0.webp",
+      null,
+      "vehicle-2.webp",
+      "vehicle-3.webp"
+    ]
+  },
+  "edge": {
+    "left": 1370,
+    "top": 520,
+    "width": 302,
+    "height": 340,
+    "files": [
+      null,
+      "edge-1.webp",
+      "edge-2.webp",
+      "edge-3.webp"
+    ]
   }
 };

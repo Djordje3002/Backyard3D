@@ -41,7 +41,7 @@ function run(width,height,motion=false){
     Image:class{async decode(){assert(this.src.startsWith('data:image/webp;base64,'))}}
   };
   vm.createContext(scope);
-  vm.runInContext(script+'\n globalThis.test={areas,styles,total,parts,imagesInline,markers,styleButtons,valid,chosen:()=>chosen,preview:()=>preview,$}',scope);
+  vm.runInContext(script+'\n globalThis.test={yards,current:()=>({yard,markers,styleButtons,renderedYard,rendered}),areas,styles,total,parts,imagesInline,markers,styleButtons,valid,chosen:()=>chosen,preview:()=>preview,$}',scope);
   return {...scope.test,transitions,flush,blends};
 }
 (async()=>{
@@ -116,5 +116,77 @@ function run(width,height,motion=false){
  assert(live.transitions[2].timing.duration>live.transitions[1].timing.duration);
  live.$('back').click();await tick();
  assert.equal(live.$('price').textContent,'$15,570');
+ // Identical option indexes in different yards must still repaint.
+ store.clear();
+ const multi=run(390,844);
+ function switchTo(t,index){
+   t.$('yard-switch').click();
+   const buttons=t.$('yards').children;
+   assert.equal(buttons.length,4);
+   buttons[index].click();
+   assert.equal(t.current().yard,t.yards[index]);
+ }
+ const gallery=multi.yards;
+ for(let n=1;n<gallery.length;n++){
+   const y=gallery[n];
+   switchTo(multi,n);
+   await tick();
+   const state=multi.current();
+   assert.equal(state.renderedYard,y);
+   assert.equal(state.markers.length,3);
+   assert.equal(state.styleButtons.length,4);
+   for(const [i,a] of y.areas.entries()){
+     const tile=parts[a.key];
+     assert.equal(tile.files.length,4);
+     assert.equal(a.options.length,4);
+     assert(tile.left>=0&&tile.left+tile.width<=1672&&tile.top>=0&&tile.top+tile.height<=941);
+     for(const f of tile.files.filter(Boolean)){
+       const bytes=Buffer.from(imagesInline[f].split(',')[1],'base64');
+       assert(bytes.equals(fs.readFileSync(__dirname+'/images/'+f)));
+       assert.equal(bytes.readUIntLE(24,3)+1,tile.width);
+       assert.equal(bytes.readUIntLE(27,3)+1,tile.height);
+     }
+     state.markers[i].click();
+     for(const [j,b] of multi.$('options').children.entries()){
+       b.click();await tick();
+       assert.equal(multi.current().rendered[i],j);
+     }
+     multi.$('close-picker').click();
+   }
+   for(let a=0;a<4;a++)for(let b=0;b<4;b++)for(let c=0;c<4;c++){
+     const selection=[a,b,c];
+     assert(multi.valid(selection));
+     assert.equal(multi.total(selection),selection.reduce((v,x,i)=>v+y.areas[i].options[x][1],y.foundation));
+     count++;
+   }
+   for(const [i,btn] of state.styleButtons.entries()){
+     btn.click();await tick();
+     assert.deepEqual(Array.from(multi.current().rendered),[i,i,i]);
+   }
+   multi.$('revert').click();
+   state.styleButtons[n].click();
+   await multi.$('save').onclick();
+   multi.$('dismiss').click();
+   multi.$('quote').click();
+   assert(decodeURIComponent(multi.$('draft').href).includes(y.name));
+   multi.$('dismiss').click();
+ }
+ assert.equal(count,10192);
+ const restored=run(1440,900);
+ assert.equal(restored.current().yard.key,'kitchen');
+ for(let n=1;n<=3;n++){
+   switchTo(restored,n);
+   assert.deepEqual(Array.from(restored.chosen()),[n,n,n]);
+   switchTo(multi,n);
+   assert.deepEqual(Array.from(multi.chosen()),[n,n,n]);
+   multi.$('back').click();
+   assert.deepEqual(Array.from(multi.chosen()),[0,0,0]);
+   multi.$('forward').click();
+   assert.deepEqual(Array.from(multi.chosen()),[n,n,n]);
+ }
+ switchTo(live,2);switchTo(live,1);switchTo(live,3);await tick();
+ assert.equal(live.current().renderedYard.key,'kitchen');
+ assert.equal(live.transitions.at(-1).timing.duration,800);
+ assert.equal(multi.transitions.length,0);
  console.log({count,low,high,motion:'passed',totalPhotos:Object.keys(imagesInline).length,options:areas.map(a=>a.options.length),controls:'passed'});
 })();

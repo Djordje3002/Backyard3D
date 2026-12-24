@@ -4,7 +4,7 @@ const icon = id => '<svg aria-hidden="true" class="icon"><use href="#'+id+'"/></
 const badge = '<span class="badge">'+icon('check')+'</span>';
 const money = n => '$'+Math.round(n).toLocaleString('en-AU');
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
-const areas = [
+const gardenAreas = [
   {key:'patio',name:'Patio',point:[.259,.394],crop:[437,465,310],
    options:[['Lounge chairs',1680],['Dining set',2890],['Fire pit lounge',5370],['Open patio',0],['Teak bench',1190]]},
   {key:'feature',name:'Garden feature',point:[.562,.312],crop:[939,420,226],
@@ -18,19 +18,62 @@ const areas = [
   {key:'planting',name:'Planting',point:[.139,.68],crop:[202,725,270],
    options:[['Daisies & salvia',1450],['Feather grasses',1120],['Agave garden',1590],['Cottage flowers',1780],['Lush ferns',1360]]}
 ];
-const styles=[
+const gardenStyles=[
   ['Coastal',[0,0,0,0,0,0]],
   ['Native',[1,1,1,1,1,1]],
   ['Cottage',[4,4,3,0,1,3]],
   ['Modern',[2,2,2,2,3,2]]
 ];
-const foundation=3850;
+const yards=[
+  {key:'grove',name:'Backyard',title:'Garden styles',foundation:3850,prep:'Site preparation & patio base',areas:gardenAreas,styles:gardenStyles,pan:.49},
+  {key:'driveway',name:'Front driveway',title:'Driveway styles',foundation:4650,prep:'Excavation & sub-base',pan:.61,
+    areas:[
+      {key:'paving',name:'Paving',point:[.51,.81],crop:[871,813,224],
+       options:[['Block paving',7950],['Herringbone brick',9270],['Limestone slabs',11600],['Granite setts',12800]]},
+      {key:'vehicle',name:'Car',point:[.74,.48],crop:[1237,565,332],
+       options:[['Charcoal SUV',0],['No car',0],['White sedan',0],['Vintage roadster',0]]},
+      {key:'edge',name:'Edge lights',point:[.9,.69],crop:[1550,716,239],
+       options:[['Recessed lights',890],['Bollard lights',1380],['LED strip',1790],['No lights',0]]}
+    ],styles:[['Classic',[0,0,0]],['Heritage',[1,1,1]],['Bright',[2,2,2]],['Granite',[3,3,3]]]},
+  {key:'firepit',name:'Woodland lounge',title:'Lounge styles',foundation:5780,prep:'Earthworks & terrace',pan:.46,
+    areas:[
+      {key:'lighting',name:'Lighting',point:[.57,.22],crop:[864,208,240],
+       options:[['Festoon lights',490],['Paper lanterns',640],['No overhead lights',0],['Brass lanterns',1190]]},
+      {key:'seating',name:'Seating',point:[.29,.415],crop:[485,446,202],
+       options:[['Warm linen',3640],['Forest green',3890],['Terracotta',3750],['Midnight blue',4190]]},
+      {key:'bowl',name:'Fire pit',point:[.455,.645],crop:[756,520,275],
+       options:[['Steel fire bowl',1780],['Stone fire pit',2950],['Linear fire pit',3840],['Coffee table',890]]}
+    ],styles:[['Ember',[0,0,0]],['Forest',[1,1,1]],['Clay',[2,2,2]],['Twilight',[3,3,3]]]},
+  {key:'kitchen',name:'Outdoor kitchen',title:'Kitchen styles',foundation:7200,prep:'Decking & cabinetry',pan:.55,
+    areas:[
+      {key:'roof',name:'Pergola',point:[.48,.237],crop:[811,185,252],
+       options:[['Natural timber',4680],['White slats',4950],['Charcoal slats',5250],['Canvas shade',3790]]},
+      {key:'dining',name:'Furniture',point:[.36,.46],crop:[649,622,505],
+       options:[['Teak dining set',2890],['Bistro set',1790],['Sofa lounge',3690],['Lounge chairs',1890]]},
+      {key:'grill',name:'Cooking',point:[.79,.392],crop:[1320,470,324],
+       options:[['Gas barbecue',2490],['Pizza oven',3370],['Ceramic grill',1980],['Clear worktop',0]]}
+    ],styles:[['Tropical',[0,0,0]],['Riviera',[1,1,1]],['Urban',[2,2,2]],['Breeze',[3,3,3]]]}
+];
+const same = (a,b) => a.length===b.length&&a.every((n,i)=>n===b[i]);
+function valid(data,list=areas) {
+  return Array.isArray(data)&&data.length===list.length&&data.every((n,i)=>Number.isInteger(n)&&list[i].options[n]);
+}
+const storageKey = y => y.key==='grove'?'grove-design':'grove-design-'+y.key;
+let lastYard;
+try{lastYard=localStorage.getItem('grove-yard');}catch{}
+for(const y of yards){
+  y.selection=y.styles[0][1];
+  y.undo=[];y.redo=[];
+  try{
+    const saved=JSON.parse(localStorage.getItem(storageKey(y)));
+    if(valid(saved,y.areas))y.selection=saved;
+  }catch{}
+}
+let yard, areas, styles, foundation, chosen, historyStack, future, active=-1,preview=false;
+let markers=[],styleButtons=[],pan,drag=null;
 const total = choices => choices.reduce((sum,id,i)=>sum+areas[i].options[id][1],foundation);
-const same = (a,b) => a.every((n,i)=>n===b[i]);
-const valid = data => Array.isArray(data)&&data.length===areas.length&&data.every((n,i)=>Number.isInteger(n)&&areas[i].options[n]);
-let chosen=styles[0][1], saved, active=-1, preview=false;
-try{saved=JSON.parse(localStorage.getItem('grove-design'));if(valid(saved)) chosen=saved;}catch{}
-const historyStack=[], future=[];
+const cover=y=>y.key==='grove'?url('backyard-cover.webp'):thumbnail(y,0);
+const thumbnail=(y,i)=>url((y.key==='grove'?'':y.key+'-')+'style-'+i+'.webp');
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
 const bottomSheet={get matches(){return matchMedia('(max-width:700px),(max-aspect-ratio:4/5)').matches&&!matchMedia('(max-height:600px) and (orientation:landscape)').matches;}};
 const W=1672,H=941;
@@ -42,28 +85,29 @@ function photo(name){
   if(!images.has(name)){
     const image=new Image();
     image.src=url(name);
-    images.set(name,image.decode().then(()=>image));
+    images.set(name,image.decode().then(()=>image,error=>{images.delete(name);throw error;}));
   }
   return images.get(name);
 }
-const base=photo('grove.webp');
-const layers=areas.map(({key})=>parts[key].files.map(file=>file?photo(file):null));
-function loadScene(state) {
-  return Promise.all([base, ...state.map((id,i)=>layers[i][id])]);
+function loadScene(state,y=yard) {
+  return Promise.all([photo(y.key+'.webp'), ...state.map((id,i)=>{
+    const file=parts[y.areas[i].key].files[id];
+    return file?photo(file):null;
+  })]);
 }
-function compose(canvas,[garden,...tiles]) {
+function compose(canvas,[garden,...tiles],y=yard) {
   const context=canvas.getContext('2d');
   context.drawImage(garden,0,0);
   tiles.forEach((tile,i)=>{
     if(tile){
-      const rect=parts[areas[i].key];
+      const rect=parts[y.areas[i].key];
       context.drawImage(tile,rect.left,rect.top);
     }
   });
   return canvas;
 }
-async function paint(canvas,state) {
-  return compose(canvas,await loadScene(state));
+async function paint(canvas,state,y=yard) {
+  return compose(canvas,await loadScene(state,y),y);
 }
 
 // The canvas underneath is always the new design. Only the opacity of the
@@ -74,7 +118,7 @@ Object.assign(previous.style,{position:'absolute',inset:'0',width:'100%',height:
 $('photo').append(previous);
 const previousCtx=previous.getContext('2d');
 let fade, requested, rendered, revision=0;
-let priceFrame, priceTarget, shownPrice=total(chosen);
+let priceFrame, priceTarget, shownPrice=0, renderedYard, requestedYard;
 function price(state,duration) {
   const target=total(state);
   if(target===priceTarget)return;
@@ -94,14 +138,24 @@ function price(state,duration) {
   update(start);
 }
 async function display(state) {
-  if(requested && same(requested,state))return;
+  if(requestedYard===yard && same(requested,state))return;
+  requestedYard=yard;
   requested=state;
   const token=++revision;
-  const images=await loadScene(state);
-  if(token!==revision || (rendered && same(rendered,state)))return;
-  const changed=rendered?state.filter((id,i)=>id!==rendered[i]).length:0;
+  let images;
+  try{images=await loadScene(state);}
+  catch{
+    if(token!==revision)return;
+    requestedYard=null;
+    popup('Image unavailable','<p>Check your connection and try loading the yard again.</p><button class="primary" id="retry">Retry</button>',false);
+    $('retry').onclick=()=>{$('dialog').close();display(chosen);};
+    return;
+  }
+  if(token!==revision || (renderedYard===yard && same(rendered,state)))return;
+  const switching=rendered && renderedYard!==yard;
+  const changed=switching?2:rendered?state.filter((id,i)=>id!==rendered[i]).length:0;
   const animate=changed && !reduced.matches && previous.animate;
-  const duration=changed>1?720:540;
+  const duration=switching?800:changed>1?720:540;
 
   if(fade) {
     // Freeze an interrupted transition at its current eased opacity. Restarting
@@ -117,7 +171,7 @@ async function display(state) {
   }
   if(animate)previousCtx.drawImage(scene,0,0);
   compose(scene,images);
-  rendered=state;
+  rendered=state;renderedYard=yard;
   if(animate) {
     const transition=previous.animate([{opacity:1},{opacity:0}],{
       duration,easing:'cubic-bezier(.24,.08,.22,1)'
@@ -129,7 +183,7 @@ async function display(state) {
 let hoverTimer;
 function show(state) {
   clearTimeout(hoverTimer);
-  const multiple=requested && state.filter((id,i)=>id!==requested[i]).length>1;
+  const multiple=requestedYard!==yard || state.filter((id,i)=>id!==requested[i]).length>1;
   price(state,requested?(multiple?540:410):0);
   display(state);
 }
@@ -143,7 +197,7 @@ function sync(){
     el.setAttribute('aria-label',title);
     el.setAttribute('data-option',areas[i].options[chosen[i]][0]);
   });
-  scene.setAttribute('aria-label','Garden with '+chosen.map((n,i)=>areas[i].options[n][0].toLowerCase()).join(', '));
+  scene.setAttribute('aria-label',yard.name+' with '+chosen.map((n,i)=>areas[i].options[n][0].toLowerCase()).join(', '));
   if(active>=0)Array.from($('options').children).forEach((el,i)=>el.setAttribute('aria-pressed',chosen[active]===i));
 }
 function commit(state){
@@ -185,18 +239,50 @@ function withPreview(el,getState) {
   };
   el.onblur=()=>{if(keyboardPreview)queue(chosen,85);keyboardPreview=false;};
 }
-const styleButtons=styles.map(([name,state],i)=>{
-  const el=addButton('styles','style','<span class="thumb"><img alt="" src="'+url('style-'+i+'.webp')+'">'+badge+'</span>'+name);
-  withPreview(el,()=>state);
-  el.onclick=()=>{closePicker();commit(state);};
-  return el;
-});
-const markers=areas.map((area,i)=>{
-  const el=addButton('markers','marker','<span class="circle">'+icon('plus')+'</span><span class="name">'+area.name+'</span>');
-  el.setAttribute('aria-controls','picker');el.setAttribute('aria-expanded','false');
-  el.onclick=e=>active===i?closePicker():openPicker(i,e.detail===0);
-  return el;
-});
+function switchYard(next){
+  if(next===yard)return;
+  if(yard){
+    closePicker();
+    yard.selection=chosen;
+  }
+  yard=next;
+  ({areas,styles,foundation,selection:chosen,undo:historyStack,redo:future,pan}=yard);
+  $('yard-name').textContent=yard.name;
+  $('yard-switch').setAttribute('aria-label','Choose yard, current yard '+yard.name);
+  $('yard-thumb').src=cover(yard);
+  $('style-title').innerHTML=icon('layers')+yard.title;
+  $('styles').replaceChildren();
+  $('markers').replaceChildren();
+  buildControls();
+  sync();layout();
+  if(renderedYard && !reduced.matches && $('markers').animate){
+    $('markers').animate([{opacity:0},{opacity:1}],{duration:440,easing:'ease-out'});
+  }
+}
+function buildControls(){
+  styleButtons=styles.map(([name,state],i)=>{
+    const el=addButton('styles','style','<span class="thumb"><img alt="" src="'+thumbnail(yard,i)+'">'+badge+'</span>'+name);
+    withPreview(el,()=>state);
+    el.onclick=()=>{closePicker();commit(state);};
+    return el;
+  });
+  markers=areas.map((area,i)=>{
+    const el=addButton('markers','marker','<span class="circle">'+icon('plus')+'</span><span class="name">'+area.name+'</span>');
+    el.setAttribute('aria-controls','picker');el.setAttribute('aria-expanded','false');
+    el.onclick=e=>active===i?closePicker():openPicker(i,e.detail===0);
+    return el;
+  });
+}
+
+$('yard-switch').onclick=()=>{
+  popup('Choose a yard','<div id="yards"></div>');
+  for(const y of yards){
+    const btn=addButton('yards','yard','<span><img alt="" src="'+cover(y)+'">'+badge+'</span>'+y.name);
+    btn.setAttribute('aria-pressed',y===yard);
+    btn.onpointerenter=btn.onfocus=()=>{loadScene(y.selection,y).catch(()=>{});};
+    btn.onclick=()=>{$('dialog').close();switchYard(y);};
+  }
+};
 function closePicker(restoreFocus=false){
   if(active<0)return;
   const button=markers[active];
@@ -209,8 +295,11 @@ function closePicker(restoreFocus=false){
   if(restoreFocus)button.focus({preventScroll:true});
 }
 async function swatch(el,i,id){
-  const [garden,tile]=await Promise.all([base,layers[i][id]]);
+  const file=parts[areas[i].key].files[id];
   const [cx,cy,size]=areas[i].crop,rect=parts[areas[i].key];
+  let garden,tile;
+  try{[garden,tile]=await Promise.all([photo(yard.key+'.webp'),file?photo(file):null]);}
+  catch{return;}
   const g=el.getContext('2d');
   g.scale(112/size,112/size);
   g.translate(size/2-cx,size/2-cy);
@@ -224,7 +313,7 @@ function openPicker(i,keyboard){
   $('picker-title').textContent=area.name;
   $('options').replaceChildren();
   area.options.forEach(([name,cost],id)=>{
-    const el=addButton('options','option','<canvas width="112" height="112" aria-hidden="true"></canvas><span>'+name+'<small>'+money(cost)+'</small></span>'+badge);
+    const el=addButton('options','option','<canvas width="112" height="112" aria-hidden="true"></canvas><span>'+name+'<small>'+(area.key==='vehicle'?'Preview only':money(cost))+'</small></span>'+badge);
     swatch(el.firstChild,i,id);
     el.setAttribute('aria-pressed',chosen[i]===id);
     withPreview(el,()=>selectOption(i,id));
@@ -242,7 +331,7 @@ $('close-picker').onclick=()=>closePicker(true);
 document.addEventListener('pointerdown',e=>{
   if(!e.target.closest('#picker,.marker'))closePicker();
 });
-let pan=.49,drag=null;
+
 function layout(){
   const w=innerWidth,h=innerHeight,small=bottomSheet.matches;
   const dock=$('dock').getBoundingClientRect();
@@ -259,9 +348,10 @@ function layout(){
     if(!preview && (left<document.querySelector('.styles').getBoundingClientRect().right+el.offsetWidth/2 || left>document.querySelector('.estimate').getBoundingClientRect().left-el.offsetWidth/2)){
       top=Math.min(top,dock.top-32);
     }
+    if(small && yard.key==='driveway' && i===2)top=Math.min(top,Math.max(usable*.62,usable*.48+55));
     if(small && i===4)top=Math.min(usable-42,top+15);
     if(small && i===5)top=Math.min(usable-105,top);
-    if(small && i===1)top=Math.min(top,Math.max(105,usable*.27));
+    if(small && yard.key==='grove' && i===1)top=Math.min(top,Math.max(105,usable*.27));
     if(small && i===3)top=Math.min(top,usable*.637);
     el.style.left=left+'px';el.style.top=top+'px';
   });
@@ -319,8 +409,8 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();(e.shiftKey?$('forward'):$('back')).click();
   }
 });
-function popup(title,body){
-  closePicker();show(chosen);
+function popup(title,body,restore=true){
+  if(restore){closePicker();show(chosen);}
   $('dialog-title').textContent=title;
   $('content').innerHTML=body;
   $('dialog').showModal();
@@ -331,7 +421,7 @@ $('dialog').onclick=e=>{
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('dialog').close();
 };
 function brief(){
-  return ['Hello,','Could you please quote for this garden design?','',...chosen.map((n,i)=>areas[i].name+' — '+areas[i].options[n][0]),'','Indicative budget: '+money(total(chosen))+' AUD','','Site address: ','Preferred start date: ','Contact details: '].join('\n');
+  return ['Hello,','Could you please quote for this design?','Project: '+yard.name,'',...chosen.map((n,i)=>areas[i].name+' — '+areas[i].options[n][0]),'','Indicative budget: '+money(total(chosen))+' AUD','','Site address: ','Preferred start date: ','Contact details: '].join('\n');
 }
 function download(href,name){
   const link=document.createElement('a');link.href=href;link.download=name;
@@ -339,32 +429,35 @@ function download(href,name){
 }
 $('save').onclick=async()=>{
   const selection=chosen.slice();
-  let message='Download your garden image and selections.';
-  try{localStorage.setItem('grove-design',JSON.stringify(selection));message='Saved in this browser. Your design will reopen the next time you visit.';}catch{}
+  let message='Download your design image and selections.';
+  try{localStorage.setItem(storageKey(yard),JSON.stringify(selection));localStorage.setItem('grove-yard',yard.key);message='Saved in this browser. Your design will reopen the next time you visit.';}catch{}
   popup('Save design','<div id="snapshot"></div><p>'+message+'</p><button class="primary" id="picture" disabled>'+icon('download')+'Download image</button><button class="secondary" id="list">Download selections</button>');
+  const snapshot=$('snapshot');
   const canvas=await paint(makeCanvas(),selection);
-  $('snapshot')?.append(canvas);
+  if(snapshot!==$('snapshot'))return;
+  snapshot.append(canvas);
   if(!$('picture'))return;
   $('picture').disabled=false;
-  $('picture').onclick=()=>download(canvas.toDataURL('image/jpeg',.97),'Grove-garden.jpg');
-  $('list').onclick=()=>download('data:text/plain;charset=utf-8,'+encodeURIComponent('Grove Landscapes\n\n'+costs().map(([name,value,detail])=>name+(detail?' — '+detail:'')+'   '+money(value)+' AUD').join('\n')),'Grove-selections.txt');
+  $('picture').onclick=()=>download(canvas.toDataURL('image/jpeg',.97),'Grove-'+yard.key+'.jpg');
+  $('list').onclick=()=>download('data:text/plain;charset=utf-8,'+encodeURIComponent('Grove Landscapes — '+yard.name+'\n\n'+costs().map(([name,value,detail])=>name+(detail?' — '+detail:'')+'   '+money(value)+' AUD').join('\n')),'Grove-selections.txt');
 };
 function costs(){
-  return [['Site preparation & patio base',foundation],...chosen.map((id,i)=>[areas[i].name,areas[i].options[id][1],areas[i].options[id][0]]),['Indicative total (AUD)',total(chosen)]];
+  return [[yard.prep,foundation],...chosen.map((id,i)=>[areas[i].name,areas[i].options[id][1],areas[i].options[id][0]]),['Indicative total (AUD)',total(chosen)]];
 }
 $('details').onclick=()=>{
   popup('Estimate breakdown',costs().map(([label,cost,detail])=>'<div class="cost"><span>'+label+(detail?'<small>'+detail+'</small>':'')+'</span><span>'+money(cost)+'</span></div>').join('')+'<p>Sample prices in Australian dollars. Final costs depend on site measurements, materials and labour.</p><button id="request" class="primary">Request a quote</button>');
   $('request').onclick=()=>{$('dialog').close();$('quote').click();};
 };
 $('quote').onclick=async()=>{
-  popup('Request a quote','<div id="summary"></div><p>Share your six selections and '+money(total(chosen))+' AUD estimate with a landscaper. Add their email address and your site details to the draft before sending.</p><a id="draft" class="primary">'+icon('mail')+'Open email draft</a><button id="copy" class="secondary">Copy request</button>');
+  popup('Request a quote','<div id="summary"></div><p>Share your '+yard.name.toLowerCase()+' choices and '+money(total(chosen))+' AUD estimate with a landscaper. Add their email address and your site details to the draft before sending.</p><a id="draft" class="primary">'+icon('mail')+'Open email draft</a><button id="copy" class="secondary">Copy request</button>');
   const text=brief();
-  $('draft').href='mailto:?subject=Garden%20quote%20request&body='+encodeURIComponent(text);
+  $('draft').href='mailto:?subject='+encodeURIComponent(yard.name+' quote request')+'&body='+encodeURIComponent(text);
   $('copy').onclick=async()=>{
     try{await navigator.clipboard.writeText(text);$('copy').textContent='Request copied';}
     catch{const input=document.createElement('textarea');input.value=text;input.rows=8;input.style.width='100%';$('copy').replaceWith(input);input.select();}
   };
+  const summary=$('summary');
   const thumb=await paint(makeCanvas(),chosen);
-  $('summary')?.append(thumb);
+  summary.append(thumb);
 };
-sync();layout();
+switchYard(yards.find(y=>y.key===lastYard)||yards[0]);

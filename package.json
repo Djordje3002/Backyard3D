@@ -2,7 +2,7 @@
   "name": "backyard3d",
   "version": "1.0.0",
   "private": true,
-  "description": "An interactive garden designer with six editable areas, layered WebP scenes and live cost estimates.",
+  "description": "Design four outdoor spaces with layered WebP images, 16 styles and live cost estimates.",
   "scripts": {
     "start": "node serve.cjs",
     "build": "node standalone.cjs",
