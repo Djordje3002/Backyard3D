@@ -1,0 +1,304 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const icon = id => '<svg aria-hidden="true" class="icon"><use href="#'+id+'"/></svg>';
+const badge = '<span class="badge">'+icon('check')+'</span>';
+const money = n => '$'+Math.round(n).toLocaleString('en-AU');
+const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
+const areas = [
+  {key:'patio',name:'Patio',point:[.259,.394],crop:[437,465,310],
+   options:[['Lounge chairs',1680],['Dining set',2890],['Fire pit lounge',5370],['Open patio',0],['Teak bench',1190]]},
+  {key:'feature',name:'Garden feature',point:[.562,.312],crop:[939,420,226],
+   options:[['Agave pot',640],['Fountain',3480],['Bird bath',810],['No feature',0],['Lemon tree',970]]},
+  {key:'border',name:'Border',point:[.853,.494],crop:[1333,500,202],
+   options:[['Mixed greenery',1890],['Native grasses',1560],['Clipped boxwood',2260],['Hydrangeas',2320],['Pink azaleas',2180]]},
+  {key:'ground',name:'Ground cover',point:[.692,.69],crop:[1150,740,216],
+   options:[['Natural lawn',2680],['Limestone gravel',1840],['Travertine',7940],['Timber decking',9820]]},
+  {key:'path',name:'Pathway',point:[.379,.758],crop:[666,777,215],
+   options:[['Stepping stones',2170],['Brick paving',3210],['Golden gravel',1380],['Cobblestones',3950]]},
+  {key:'planting',name:'Planting',point:[.139,.68],crop:[202,725,270],
+   options:[['Daisies & salvia',1450],['Feather grasses',1120],['Agave garden',1590],['Cottage flowers',1780],['Lush ferns',1360]]}
+];
+const styles=[
+  ['Coastal',[0,0,0,0,0,0]],
+  ['Native',[1,1,1,1,1,1]],
+  ['Cottage',[4,4,3,0,1,3]],
+  ['Modern',[2,2,2,2,3,2]]
+];
+const foundation=3850;
+const total = choices => choices.reduce((sum,id,i)=>sum+areas[i].options[id][1],foundation);
+const same = (a,b) => a.every((n,i)=>n===b[i]);
+const valid = data => Array.isArray(data)&&data.length===areas.length&&data.every((n,i)=>Number.isInteger(n)&&areas[i].options[n]);
+let chosen=styles[0][1], saved, active=-1, preview=false;
+try{saved=JSON.parse(localStorage.getItem('grove-design'));if(valid(saved)) chosen=saved;}catch{}
+const historyStack=[], future=[];
+const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+const bottomSheet={get matches(){return matchMedia('(max-width:700px),(max-aspect-ratio:4/5)').matches&&!matchMedia('(max-height:600px) and (orientation:landscape)').matches;}};
+const W=1672,H=941;
+const makeCanvas=(w=W,h=H)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+const scene=$('scene'),ctx=scene.getContext('2d');
+const images=new Map();
+function url(name){return 'images/'+name;}
+function photo(name){
+  if(!images.has(name)){
+    const image=new Image();
+    image.src=url(name);
+    images.set(name,image.decode().then(()=>image));
+  }
+  return images.get(name);
+}
+const base=photo('grove.webp');
+const layers=areas.map(({key})=>parts[key].files.map(file=>file?photo(file):null));
+async function paint(canvas,state){
+  const [garden,...tiles]=await Promise.all([base,...state.map((id,i)=>layers[i][id])]);
+  const context=canvas.getContext('2d');
+  context.drawImage(garden,0,0);
+  tiles.forEach((tile,i)=>{
+    if(tile){const rect=parts[areas[i].key];context.drawImage(tile,rect.left,rect.top);}
+  });
+  return canvas;
+}
+// Snapshot the visible frame before every transition, including interrupted previews.
+const from=makeCanvas(),to=makeCanvas();
+let frame, revision=0, displayed, shownPrice=total(chosen), priceFrame;
+async function display(state,instant=false){
+  if(displayed && same(displayed,state))return;
+  displayed=state;
+  const token=++revision;
+  const next=await paint(makeCanvas(),state);
+  if(token!==revision)return;
+  cancelAnimationFrame(frame);
+  from.getContext('2d').drawImage(scene,0,0);
+  to.getContext('2d').drawImage(next,0,0);
+  const start=performance.now();
+  function step(now){
+    const t=instant||reduced.matches?1:clamp((now-start)/340,0,1);
+    if(t<1)ctx.drawImage(from,0,0);
+    ctx.globalAlpha=t*t*(3-2*t);
+    ctx.drawImage(to,0,0);
+    ctx.globalAlpha=1;
+    if(t<1)frame=requestAnimationFrame(step);
+  }
+  step(start);
+}
+function price(state){
+  cancelAnimationFrame(priceFrame);
+  const target=total(state),initial=shownPrice,start=performance.now();
+  function update(now){
+    const t=reduced.matches?1:clamp((now-start)/270,0,1);
+    shownPrice=target+(initial-target)*(1-t)**3;
+    $('price').textContent=money(shownPrice);
+    if(t<1 && Math.abs(shownPrice-target)>.1)priceFrame=requestAnimationFrame(update);
+    else $('price').textContent=money(target);
+  }
+  update(start);
+}
+function show(state){display(state);price(state)}
+function sync(){
+  show(chosen);
+  $('back').disabled=!historyStack.length;
+  $('forward').disabled=!future.length;
+  styleButtons.forEach((el,i)=>el.setAttribute('aria-pressed',same(styles[i][1],chosen)));
+  markers.forEach((el,i)=>{
+    const title=areas[i].name+' · '+areas[i].options[chosen[i]][0];
+    el.setAttribute('aria-label',title);
+    el.title=title;
+  });
+  scene.setAttribute('aria-label','Garden with '+chosen.map((n,i)=>areas[i].options[n][0].toLowerCase()).join(', '));
+  if(active>=0)Array.from($('options').children).forEach((el,i)=>el.setAttribute('aria-pressed',chosen[active]===i));
+}
+function commit(state){
+  if(!same(chosen,state)){
+    historyStack.push(chosen);
+    future.length=0;
+    chosen=state;
+  }
+  sync();
+}
+function travel(source,destination){
+  if(!source.length)return;
+  closePicker();
+  destination.push(chosen);chosen=source.pop();sync();
+}
+$('back').onclick=()=>travel(historyStack,future);
+$('forward').onclick=()=>travel(future,historyStack);
+$('revert').onclick=()=>{closePicker();commit(styles[0][1]);};
+function addButton(target,cls,html){
+  const button=document.createElement('button');
+  button.className=cls;button.innerHTML=html;$(target).append(button);return button;
+}
+function withPreview(el,getState){
+  el.onpointerenter=e=>{if(e.pointerType==='mouse')show(getState());};
+  el.onpointerleave=e=>{if(e.pointerType==='mouse')show(chosen);};
+  el.onfocus=()=>{if(el.matches(':focus-visible'))show(getState());};
+  el.onblur=()=>show(chosen);
+}
+const styleButtons=styles.map(([name,state],i)=>{
+  const el=addButton('styles','style','<span class="thumb"><img alt="" src="'+url('style-'+i+'.webp')+'">'+badge+'</span>'+name);
+  withPreview(el,()=>state);
+  el.onclick=()=>{closePicker();commit(state);};
+  return el;
+});
+const markers=areas.map((area,i)=>{
+  const el=addButton('markers','marker','<span class="circle">'+icon('plus')+'</span><span class="name">'+area.name+'</span>');
+  el.setAttribute('aria-controls','picker');el.setAttribute('aria-expanded','false');
+  el.onclick=e=>active===i?closePicker():openPicker(i,e.detail===0);
+  return el;
+});
+function closePicker(restoreFocus=false){
+  if(active<0)return;
+  const button=markers[active];
+  active=-1;
+  button.setAttribute('aria-expanded','false');
+  $('markers').classList.remove('open');
+  $('designer').classList.remove('editing');
+  $('picker').hidden=true;
+  show(chosen);layout();
+  if(restoreFocus)button.focus({preventScroll:true});
+}
+async function swatch(el,i,id){
+  const [garden,tile]=await Promise.all([base,layers[i][id]]);
+  const [cx,cy,size]=areas[i].crop,rect=parts[areas[i].key];
+  const g=el.getContext('2d');
+  g.scale(112/size,112/size);
+  g.translate(size/2-cx,size/2-cy);
+  g.drawImage(garden,0,0);
+  if(tile)g.drawImage(tile,rect.left,rect.top);
+}
+function selectOption(i,id){const copy=chosen.slice();copy[i]=id;return copy;}
+function openPicker(i,keyboard){
+  closePicker();active=i;
+  const area=areas[i];
+  $('picker-title').textContent=area.name;
+  $('options').replaceChildren();
+  area.options.forEach(([name,cost],id)=>{
+    const el=addButton('options','option','<canvas width="112" height="112" aria-hidden="true"></canvas><span>'+name+'<small>'+money(cost)+'</small></span>'+badge);
+    swatch(el.firstChild,i,id);
+    el.setAttribute('aria-pressed',chosen[i]===id);
+    withPreview(el,()=>selectOption(i,id));
+    el.onclick=()=>commit(selectOption(i,id));
+  });
+  $('markers').classList.add('open');
+  $('designer').classList.add('editing');
+  markers[i].setAttribute('aria-expanded','true');
+  $('picker').hidden=false;$('picker').scrollTop=0;
+  if(bottomSheet.matches)pan=area.point[0];
+  layout();
+  if(keyboard)$('options').children[chosen[i]].focus({preventScroll:true});
+}
+$('close-picker').onclick=()=>closePicker(true);
+document.addEventListener('pointerdown',e=>{
+  if(!e.target.closest('#picker,.marker'))closePicker();
+});
+let pan=.49,drag=null;
+function layout(){
+  const w=innerWidth,h=innerHeight,small=bottomSheet.matches;
+  const dock=$('dock').getBoundingClientRect();
+  const usable=small&&!preview?dock.top+12:h;
+  const ph=Math.max(usable,w/2.12);
+  const pw=Math.max(w,ph*(small?1.49:1.55));
+  const x=clamp(w/2-pan*pw,w-pw,0),y=(usable-ph)*.47;
+  Object.assign($('photo').style,{width:pw+'px',height:ph+'px',top:y+'px',left:x+'px'});
+  $('stage').style.cursor=pw>w+2?'grab':'default';
+  markers.forEach((el,i)=>{
+    const [u,v]=areas[i].point;
+    const left=clamp(x+u*pw,el.offsetWidth/2+16,w-el.offsetWidth/2-16);
+    let top=clamp(y+v*ph,document.querySelector('header').getBoundingClientRect().bottom+32,usable-32);
+    if(!preview && (left<document.querySelector('.styles').getBoundingClientRect().right+el.offsetWidth/2 || left>document.querySelector('.estimate').getBoundingClientRect().left-el.offsetWidth/2)){
+      top=Math.min(top,dock.top-32);
+    }
+    if(small && i===4)top=Math.min(usable-42,top+15);
+    if(small && i===5)top=Math.min(usable-105,top);
+    if(small && i===1)top=Math.min(top,Math.max(105,usable*.27));
+    if(small && i===3)top=Math.min(top,usable*.637);
+    el.style.left=left+'px';el.style.top=top+'px';
+  });
+  const menu=$('picker');
+  if(active<0)return;
+  if(small){menu.style.left='';menu.style.top='';return;}
+  const anchor=markers[active].getBoundingClientRect();
+  const left=anchor.left+anchor.width/2,top=anchor.top+anchor.height/2;
+  const width=menu.offsetWidth,height=menu.offsetHeight;
+  const placeRight=left+width+48<w && (left<w*.5 || left-width<48);
+  const posX=clamp(placeRight?left+36:left-width-36,12,w-width-12);
+  const minY=document.querySelector('header').getBoundingClientRect().bottom+8;
+  const posY=clamp(top-height/2,minY,h-height-12);
+  menu.style.left=posX+'px';menu.style.top=posY+'px';
+}
+addEventListener('resize',layout);
+$('stage').addEventListener('pointerdown',e=>{
+  if(e.target.closest('button') || $('photo').offsetWidth<=innerWidth)return;
+  const width=$('photo').offsetWidth;
+  drag={x:e.clientX,pan:(innerWidth/2-$('photo').offsetLeft)/width};
+  $('stage').setPointerCapture(e.pointerId);
+});
+$('stage').onpointermove=e=>{
+  if(!drag)return;
+  const width=$('photo').offsetWidth;
+  pan=clamp(drag.pan+(drag.x-e.clientX)/width,innerWidth/(2*width),1-innerWidth/(2*width));layout();
+};
+$('stage').onlostpointercapture=()=>drag=null;
+function togglePreview(){
+  closePicker();preview=!preview;
+  $('designer').classList.toggle('preview',preview);
+  $('exit').hidden=!preview;
+  layout();
+  (preview?$('exit'):$('preview')).focus({preventScroll:true});
+}
+$('preview').onclick=$('exit').onclick=togglePreview;
+document.addEventListener('keydown',e=>{
+  if($('dialog').open)return;
+  if(e.key==='Escape'){if(preview)togglePreview();else closePicker(true);}
+  if(preview)return;
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){
+    e.preventDefault();(e.shiftKey?$('forward'):$('back')).click();
+  }
+});
+function popup(title,body){
+  closePicker();
+  $('dialog-title').textContent=title;
+  $('content').innerHTML=body;
+  $('dialog').showModal();
+}
+$('dismiss').onclick=()=>$('dialog').close();
+$('dialog').onclick=e=>{
+  const r=$('dialog').getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('dialog').close();
+};
+function brief(){
+  return ['Hello,','Could you please quote for this garden design?','',...chosen.map((n,i)=>areas[i].name+' — '+areas[i].options[n][0]),'','Indicative budget: '+money(total(chosen))+' AUD','','Site address: ','Preferred start date: ','Contact details: '].join('\n');
+}
+function download(href,name){
+  const link=document.createElement('a');link.href=href;link.download=name;
+  document.body.append(link);link.click();link.remove();
+}
+$('save').onclick=async()=>{
+  const selection=chosen.slice();
+  let message='Download your garden image and selections.';
+  try{localStorage.setItem('grove-design',JSON.stringify(selection));message='Saved in this browser. Your design will reopen the next time you visit.';}catch{}
+  popup('Save design','<div id="snapshot"></div><p>'+message+'</p><button class="primary" id="picture" disabled>'+icon('download')+'Download image</button><button class="secondary" id="list">Download selections</button>');
+  const canvas=await paint(makeCanvas(),selection);
+  $('snapshot')?.append(canvas);
+  if(!$('picture'))return;
+  $('picture').disabled=false;
+  $('picture').onclick=()=>download(canvas.toDataURL('image/jpeg',.97),'Grove-garden.jpg');
+  $('list').onclick=()=>download('data:text/plain;charset=utf-8,'+encodeURIComponent('Grove Landscapes\n\n'+costs().map(([name,value,detail])=>name+(detail?' — '+detail:'')+'   '+money(value)+' AUD').join('\n')),'Grove-selections.txt');
+};
+function costs(){
+  return [['Site preparation & patio base',foundation],...chosen.map((id,i)=>[areas[i].name,areas[i].options[id][1],areas[i].options[id][0]]),['Indicative total (AUD)',total(chosen)]];
+}
+$('details').onclick=()=>{
+  popup('Estimate breakdown',costs().map(([label,cost,detail])=>'<div class="cost"><span>'+label+(detail?'<small>'+detail+'</small>':'')+'</span><span>'+money(cost)+'</span></div>').join('')+'<p>Sample prices in Australian dollars. Final costs depend on site measurements, materials and labour.</p><button id="request" class="primary">Request a quote</button>');
+  $('request').onclick=()=>{$('dialog').close();$('quote').click();};
+};
+$('quote').onclick=async()=>{
+  popup('Request a quote','<div id="summary"></div><p>Share your six selections and '+money(total(chosen))+' AUD estimate with a landscaper. Add their email address and your site details to the draft before sending.</p><a id="draft" class="primary">'+icon('mail')+'Open email draft</a><button id="copy" class="secondary">Copy request</button>');
+  const text=brief();
+  $('draft').href='mailto:?subject=Garden%20quote%20request&body='+encodeURIComponent(text);
+  $('copy').onclick=async()=>{
+    try{await navigator.clipboard.writeText(text);$('copy').textContent='Request copied';}
+    catch{const input=document.createElement('textarea');input.value=text;input.rows=8;input.style.width='100%';$('copy').replaceWith(input);input.select();}
+  };
+  const thumb=await paint(makeCanvas(),chosen);
+  $('summary')?.append(thumb);
+};
+display(chosen,true);sync();layout();

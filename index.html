@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#173e32">
+<title>Garden designer · Grove Landscapes</title>
+<link rel="preload" as="image" href="images/grove.webp">
+<link rel="stylesheet" href="design.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5.7-8 12-8 12S4 15.7 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+<symbol id="undo" viewBox="0 0 24 24"><path d="M9 5 3.5 10.5 9 16M4 10.5h9.5a7 7 0 0 1 7 7V19"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3 5v6h6M3.4 10a9 9 0 1 1 1.1 7"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M1.5 12S5 4.8 12 4.8 22.5 12 22.5 12 19 19.2 12 19.2 1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></symbol>
+<symbol id="layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7l10-5Zm-10 10 10 5 10-5M2 17l10 5 10-5"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M12 11v5m0-9v.2"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5 9.5-10"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></symbol>
+</svg>
+<main id="designer">
+  <div id="stage">
+    <div id="photo"><canvas id="scene" width="1672" height="941" role="img" aria-label="Sunny landscaped backyard with a curving garden path"></canvas></div>
+    <div id="markers" aria-label="Adjust garden areas"></div>
+  </div>
+  <header class="surface">
+    <div class="identity">
+      <div class="brand">
+        <svg viewBox="0 0 42 42" aria-hidden="true" fill="currentColor">
+          <path d="M21 1C13 11 15 18 21 25 27 18 29 11 21 1Z"/>
+          <path d="M4 9C5 20 11 26 19 29 18 19 13 13 4 9ZM38 9C37 20 31 26 23 29 24 19 29 13 38 9Z"/>
+          <path d="M0 24C3 34 10 39 20 40 17 31 9 26 0 24ZM42 24C39 34 32 39 22 40 25 31 33 26 42 24Z"/>
+        </svg>
+        <div>Grove<small>Landscapes</small></div>
+      </div>
+      <span class="location"><svg class="icon"><use href="#pin"/></svg>Perth, WA</span>
+    </div>
+    <h1>Garden designer</h1>
+    <nav aria-label="Design tools">
+      <button id="back" aria-label="Undo" title="Undo (⌘ Z)" disabled><svg class="icon"><use href="#undo"/></svg></button>
+      <button id="forward" aria-label="Redo" title="Redo (⇧ ⌘ Z)" disabled><svg class="icon flipped"><use href="#undo"/></svg></button>
+      <button id="revert" aria-label="Reset garden" title="Reset garden"><svg class="icon"><use href="#reset"/></svg></button>
+      <span class="divider"></span>
+      <button id="preview" aria-label="Preview" title="Preview"><svg class="icon"><use href="#eye"/></svg><span>Preview</span></button>
+      <button id="save" class="primary" aria-label="Save design" title="Save design"><svg class="icon"><use href="#download"/></svg><span>Save design</span></button>
+    </nav>
+  </header>
+  <div id="dock">
+    <section class="surface styles" aria-labelledby="style-title">
+      <h2 id="style-title"><svg class="icon"><use href="#layers"/></svg>Garden styles</h2>
+      <div id="styles"></div>
+    </section>
+    <section class="surface estimate" aria-label="Estimated cost">
+      <div><button id="details" title="See cost breakdown">Indicative estimate<svg class="icon"><use href="#info"/></svg></button>
+      <div class="total"><strong id="price"></strong> AUD</div></div>
+      <button id="quote" class="primary">Request a quote</button>
+    </section>
+  </div>
+  <section id="picker" class="surface" aria-labelledby="picker-title" hidden>
+    <div class="picker-head"><h2 id="picker-title"></h2><button id="close-picker" aria-label="Close choices"><svg class="icon"><use href="#close"/></svg></button></div>
+    <div id="options"></div>
+  </section>
+  <button class="surface" id="exit" hidden><svg class="icon"><use href="#close"/></svg>Exit preview</button>
+</main>
+<dialog id="dialog" class="surface" aria-labelledby="dialog-title">
+  <button id="dismiss" aria-label="Close"><svg class="icon"><use href="#close"/></svg></button>
+  <h2 id="dialog-title"></h2><div id="content"></div>
+</dialog>
+<script src="parts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
