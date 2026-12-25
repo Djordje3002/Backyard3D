@@ -1,6 +1,10 @@
-# Backyard3D
+# Backyard3D · Landscape configurator
 
-[**Open the live designer**](https://djordje3002.github.io/Backyard3D/) to explore four outdoor spaces. Each space has four starting styles, editable features and an indicative AUD estimate. You can switch spaces without losing your edits or undo history during a visit.
+[**Open the designer](https://djordje3002.github.io/Backyard3D/) · [Try a design](#try-a-design) · [Rendering](#how-it-works) · [Tests](#testing) · [Run locally](#run-locally)
+
+Swap a garden path without moving the furniture, then switch to a driveway and back. Each of four outdoor spaces keeps its own selections and undo history. A Canvas 2D renderer combines fixed-view artwork and transparent WebP layers, while the estimate updates from the selected parts.
+
+**What the tests cover.** [The test suite](verify.cjs) enumerates **163,072 configurations**, including 160,000 in the backyard alone. It checks pricing and assets separately from the visual alignment of each layer.
 
 | Backyard | Front driveway |
 | --- | --- |
@@ -10,7 +14,7 @@
 | ![Woodland seating at dusk](images/firepit-style-0.webp) | ![Outdoor kitchen under a timber pergola](images/kitchen-style-0.webp) |
 | Choose overhead lights, cushions, a fire pit or coffee table, ground cover and a path. | Try pergola finishes, furniture, cooking equipment, planting and ground cover. |
 
-The driveway, woodland lounge and outdoor kitchen each offer five features with four options apiece, giving 1,024 combinations per space. Together with the original backyard, the designer offers **163,072 combinations**. Use **Save design** in each space you want to keep between visits.
+The driveway, woodland lounge and outdoor kitchen each have five features with four options apiece, giving 1,024 combinations per space. Use **Save design** in each space you want to keep between visits.
 
 **[Download the offline designer](https://github.com/Djordje3002/Backyard3D/raw/refs/heads/main/Backyard3D.html)** · [Compare styles](#four-starting-points) · [Run locally](#run-locally) · [How it works](#how-it-works)
 
@@ -72,9 +76,10 @@ For static hosting, deploy `index.html`, `design.css`, `app.js`, `parts.js` and 
 
 ## How it works
 
-Each yard uses a single fixed camera angle. The visual depth comes from AI-generated garden imagery composited on a 1,672 × 941 HTML canvas. You can change the design and pan a cropped view. The camera cannot rotate around the yard.
+The renderer composites AI-generated garden imagery on a 1,672 × 941 canvas. A fixed viewpoint keeps overlays aligned and lets the app reuse each part across many designs. On narrow screens you can pan the crop. The camera angle stays fixed.
 
-- **Four base scenes with transparent WebP overlays.** Each feature is drawn over the matching scene. The car and fire bowl sit in front of the paving and cushions.\n- **Selections by yard.** A design stores one option index for each area. To change one part, the renderer draws the base scene and the selected overlays in order. All artwork ships with the app.
+- **Four base scenes with transparent WebP overlays.** Each feature is drawn over the matching scene. The car and fire bowl sit in front of the paving and cushions.
+- **Selections by yard.** A design stores one option index for each area. To change one part, the renderer draws the base scene and the selected overlays in order. All artwork ships with the app.
 - **Smooth previews.** When the pointer moves between options, the next transition starts from the visible frame. Leaving an option restores the last committed design. Reduced-motion preferences disable the fade.
 - **Local state.** Save stores the latest selection per yard under `grove-design` (original) or a yard-specific suffix, and the last saved yard under `grove-yard` in browser storage when available. Downloads can be kept separately. Browser profiles, local files and different server addresses may have separate saved designs.
 
