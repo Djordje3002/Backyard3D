@@ -1,18 +1,24 @@
-# Backyard3D · Landscape configurator
+<h1 align="center">Backyard3D</h1>
 
-[**Open the designer](https://djordje3002.github.io/Backyard3D/) · [Try a design](#try-a-design) · [Rendering](#how-it-works) · [Tests](#testing) · [Run locally](#run-locally)
+<p align="center">Redesign four outdoor spaces, from the front driveway to a woodland lounge, and see the estimate change with each choice.</p>
 
-Swap a garden path without moving the furniture, then switch to a driveway and back. Each of four outdoor spaces keeps its own selections and undo history. A Canvas 2D renderer combines fixed-view artwork and transparent WebP layers, while the estimate updates from the selected parts.
-
-**What the tests cover.** [The test suite](verify.cjs) enumerates **163,072 configurations**, including 160,000 in the backyard alone. It checks pricing and assets separately from the visual alignment of each layer.
+<p align="center"><a href="https://djordje3002.github.io/Backyard3D/"><strong>Open the designer ↗</strong></a> &nbsp; · &nbsp; Canvas 2D · WebP layers · Offline support</p>
 
 | Backyard | Front driveway |
 | --- | --- |
-| ![Backyard](images/backyard-cover.webp) | ![Front driveway](images/driveway-style-0.webp) |
+| [![Backyard](images/backyard-cover.webp)](https://djordje3002.github.io/Backyard3D/) | [![Front driveway](images/driveway-style-0.webp)](https://djordje3002.github.io/Backyard3D/) |
 | Change eight areas, including the path, patio, tree and hanging decor. | Choose paving, a parked car or an empty drive, edge lights, a lawn treatment and a front door. Cars are for scale and add no cost. |
 | **Woodland lounge** | **Outdoor kitchen** |
-| ![Woodland seating at dusk](images/firepit-style-0.webp) | ![Outdoor kitchen under a timber pergola](images/kitchen-style-0.webp) |
+| [![Woodland seating at dusk](images/firepit-style-0.webp)](https://djordje3002.github.io/Backyard3D/) | [![Outdoor kitchen under a timber pergola](images/kitchen-style-0.webp)](https://djordje3002.github.io/Backyard3D/) |
 | Choose overhead lights, cushions, a fire pit or coffee table, ground cover and a path. | Try pergola finishes, furniture, cooking equipment, planting and ground cover. |
+
+[Try a design](#try-a-design) · [Rendering](#how-it-works) · [Tests](#testing) · [Run locally](#run-locally)
+
+## Four spaces, separate histories
+
+Swap a garden path, make a change in the driveway, then return to the backyard and undo. Each space keeps its own history. Fixed-view artwork and transparent WebP layers let one part change without shifting the rest.
+
+[The test suite](verify.cjs) checks pricing and assets across **163,072 configurations**, including 160,000 backyards. Visual alignment is checked separately.
 
 The driveway, woodland lounge and outdoor kitchen each have five features with four options apiece, giving 1,024 combinations per space. Use **Save design** in each space you want to keep between visits.
 
@@ -113,3 +119,5 @@ The test script enumerates all 163,072 selections, validates prices and overlay 
 | Ctrl / ⌘ + Shift + Z | Redo |
 | Escape | Close a picker or leave preview |
 | Tab, then Enter or Space | Focus and activate a control |
+
+[Open the designer ↗](https://djordje3002.github.io/Backyard3D/) · [More interactive projects](https://github.com/Djordje3002#03--creative-development--3d)
