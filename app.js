@@ -70,6 +70,7 @@ const yards=[
        options:[['Bird of paradise',0],['Hydrangeas',720],['Hibiscus',610],['Blue agave',840]]}
     ],styles:[['Tropical',[0,0,0,0,0]],['Riviera',[1,1,1,0,0]],['Urban',[2,2,2,0,0]],['Breeze',[3,3,3,0,0]]]}
 ];
+yards.push(...newSpaces);
 const same = (a,b) => a.length===b.length&&a.every((n,i)=>n===b[i]);
 function valid(data,list=areas) {
   return Array.isArray(data)&&data.length===list.length&&data.every((n,i)=>Number.isInteger(n)&&list[i].options[n]);
@@ -130,6 +131,38 @@ async function paint(canvas,state,y=yard) {
 
 // The canvas underneath is always the new design. Only the opacity of the
 // previous frame animates, so the browser can blend the two without repainting.
+// A narrow strip above the static pool lets highlights drift without repainting
+// the entire garden. Keep the original canvas still for exports and crossfades.
+const ripples=makeCanvas(W,288);
+ripples.setAttribute('aria-hidden','true');
+Object.assign(ripples.style,{position:'absolute',left:'0',top:550/H*100+'%',width:'100%',height:288/H*100+'%'});
+$('photo').append(ripples);
+ripples.className='ripples';
+const surface=ripples.getContext('2d');
+let waterFrame;
+function animateWater(){
+  cancelAnimationFrame(waterFrame);
+  ripples.hidden=renderedYard?.key!=='pool'||reduced.matches||document.hidden;
+  if(ripples.hidden)return;
+  let last=-100;
+  function wave(now){
+    waterFrame=requestAnimationFrame(wave);
+    if(now-last<40)return;
+    last=now;
+    const t=now/1000;
+    // Sample the original caustics on each frame. Ease the displacement down
+    // at the pool edge and leave the entry steps and spillways stationary.
+    for(let row=0;row<288;row+=4){
+      const strength=Math.sin(Math.PI*row/288);
+      const offset=strength*(1.75*Math.sin(t*1.84+row*.045)+.94*Math.sin(row*.092-t*1.49));
+      surface.drawImage(scene,offset+4,550+row,W-8,4,4,row,W-8,4);
+    }
+  }
+  waterFrame=requestAnimationFrame(wave);
+}
+document.addEventListener('visibilitychange',animateWater);
+reduced.addEventListener?.('change',animateWater);
+
 const previous=makeCanvas();
 previous.setAttribute('aria-hidden','true');
 Object.assign(previous.style,{position:'absolute',inset:'0',width:'100%',height:'100%',opacity:'0'});
@@ -190,6 +223,7 @@ async function display(state) {
   if(animate)previousCtx.drawImage(scene,0,0);
   compose(scene,images);
   rendered=state;renderedYard=yard;
+  animateWater();
   if(animate) {
     const transition=previous.animate([{opacity:1},{opacity:0}],{
       duration,easing:'cubic-bezier(.24,.08,.22,1)'
@@ -264,6 +298,7 @@ function switchYard(next){
     yard.selection=chosen;
   }
   yard=next;
+  document.title=yard.name+' · Grove Landscapes';
   ({areas,styles,foundation,selection:chosen,undo:historyStack,redo:future,pan}=yard);
   $('yard-switch').setAttribute('aria-label','Choose yard, current yard '+yard.name);
   $('style-title').innerHTML=icon('layers')+yard.title;
@@ -291,12 +326,17 @@ function buildControls(){
 }
 
 $('yard-switch').onclick=()=>{
-  popup('Choose a yard','<div id="yards"></div>');
+  popup('Choose a space','<div id="yards"></div>');
   for(const y of yards){
     const btn=addButton('yards','yard','<span><img alt="" src="'+cover(y)+'">'+badge+'</span>'+y.name);
     btn.setAttribute('aria-pressed',y===yard);
     btn.onpointerenter=btn.onfocus=()=>{loadScene(y.selection,y).catch(()=>{});};
-    btn.onclick=()=>{$('dialog').close();switchYard(y);};
+    btn.onclick=()=>{
+      $('dialog').close();
+      switchYard(y);
+      // A scene link is shareable. Saved choices remain private to this browser.
+      try{history.replaceState(null,'','#'+y.key);}catch{}
+    };
   }
 };
 function closePicker(restoreFocus=false){
@@ -354,7 +394,7 @@ function layout(){
   const usable=small&&!preview?($('dock').offsetTop ?? dock.top)+24:h;
   const ph=Math.max(usable,w/2.12);
   const pw=Math.max(w,ph*(small?1.49:1.55));
-  const x=clamp(w/2-pan*pw,w-pw,0),y=(usable-ph)*.47;
+  const x=clamp(w/2-pan*pw,w-pw,0),y=(usable-ph)*(yard.key==='pool' ? .85 : .47);
   Object.assign($('photo').style,{width:pw+'px',height:ph+'px',transform:'translate3d('+x+'px,'+y+'px,0)'});
   $('stage').style.cursor=pw>w+2?'grab':'default';
   const headerBottom=document.querySelector('header').getBoundingClientRect().bottom;
@@ -483,4 +523,11 @@ $('quote').onclick=async()=>{
   const thumb=await paint(makeCanvas(),chosen);
   summary.append(thumb);
 };
-switchYard(yards.find(y=>y.key===lastYard)||yards[0]);
+function openAddress(){
+  const key=location.hash.slice(1);
+  const selected=yards.find(y=>y.key===key)||yards.find(y=>y.key===lastYard)||yards[0];
+  if($('dialog').open)$('dialog').close();
+  switchYard(selected);
+}
+addEventListener('hashchange',openAddress);
+openAddress();

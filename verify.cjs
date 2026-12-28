@@ -3,7 +3,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=fs.readFileSync(__dirname+'/Backyard3D.html','utf8');
 const script=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
 const store=new Map();
-function run(width,height,motion=false){
+function run(width,height,motion=false,hash=''){
   const transitions=[], timers=new Map(), blends=[];
   let timerId=0;
   function flush(){for(const [id,cb] of timers){timers.delete(id);cb();}}
@@ -31,7 +31,7 @@ function run(width,height,motion=false){
     addEventListener(){}
   }
   for(const m of html.matchAll(/id="([\w-]+)"/g))elements.set(m[1],new El());
-  const scope={console,performance,innerWidth:width,innerHeight:height,
+  const scope={console,performance,location:{hash},innerWidth:width,innerHeight:height,
     clearTimeout:id=>timers.delete(id),setTimeout:cb=>{timers.set(++timerId,cb);return timerId;},
     requestAnimationFrame:fn=>{fn(performance.now()+1000);return 1;},
     document:{getElementById:id=>elements.get(id),createElement:()=>new El(),addEventListener(){},querySelector:()=>new El()},
@@ -54,6 +54,15 @@ function run(width,height,motion=false){
    assert(t.valid(state));assert(Number.isFinite(value));low=Math.min(low,value);high=Math.max(high,value);count++;
  }
  test();assert.equal(count,160000);
+ // Ensure every asset in the portable version can also be served locally.
+ const serve=require('./serve.cjs');
+ for(const [name,url] of Object.entries(imagesInline)){
+   let code,sent;
+   const response={writeHead(status){code=status;return this;},end(bytes){sent=bytes;}};
+   await serve({url:'/images/'+name,method:'GET'},response);
+   assert.equal(code,200,name);
+   assert.equal(sent.toString('base64'),url.split(',')[1],name);
+ }
  const names=new Set();
  for(const a of areas){
    const tile=parts[a.key];
@@ -122,7 +131,7 @@ function run(width,height,motion=false){
  function switchTo(t,index){
    t.$('yard-switch').click();
    const buttons=t.$('yards').children;
-   assert.equal(buttons.length,4);
+   assert.equal(buttons.length,t.yards.length);
    buttons[index].click();
    assert.equal(t.current().yard,t.yards[index]);
  }
@@ -133,7 +142,7 @@ function run(width,height,motion=false){
    await tick();
    const state=multi.current();
    assert.equal(state.renderedYard,y);
-   assert.equal(state.markers.length,5);
+   assert.equal(state.markers.length,y.areas.length);
    assert.equal(state.styleButtons.length,4);
    for(const [i,a] of y.areas.entries()){
      const tile=parts[a.key];
@@ -161,28 +170,35 @@ function run(width,height,motion=false){
    }
    for(const [i,btn] of state.styleButtons.entries()){
      btn.click();await tick();
-     assert.deepEqual(Array.from(multi.current().rendered),[i,i,i,0,0]);
+     assert.deepEqual(Array.from(multi.current().rendered),Array.from(y.styles[i][1]));
    }
    multi.$('revert').click();
-   state.styleButtons[n].click();
+   state.styleButtons[1+(n-1)%3].click();
    await multi.$('save').onclick();
    multi.$('dismiss').click();
    multi.$('quote').click();
    assert(decodeURIComponent(multi.$('draft').href).includes(y.name));
    multi.$('dismiss').click();
  }
- assert.equal(count,163072);
+ assert.equal(gallery.length,7);
+ assert.equal(count,184576);
+ for(const y of gallery){
+   for(let i=0;i<4;i++)assert(imagesInline[(y.key==='grove'?'':y.key+'-')+'style-'+i+'.webp']);
+   assert(imagesInline[y.key+'.webp']);
+   assert.equal(run(390,844,false,'#'+y.key).current().yard.key,y.key);
+ }
  const restored=run(1440,900);
- assert.equal(restored.current().yard.key,'kitchen');
- for(let n=1;n<=3;n++){
+ assert.equal(restored.current().yard.key,gallery.at(-1).key);
+ for(let n=1;n<gallery.length;n++){
+   const expected=Array.from(gallery[n].styles[1+(n-1)%3][1]);
    switchTo(restored,n);
-   assert.deepEqual(Array.from(restored.chosen()),[n,n,n,0,0]);
+   assert.deepEqual(Array.from(restored.chosen()),expected);
    switchTo(multi,n);
-   assert.deepEqual(Array.from(multi.chosen()),[n,n,n,0,0]);
+   assert.deepEqual(Array.from(multi.chosen()),expected);
    multi.$('back').click();
-   assert.deepEqual(Array.from(multi.chosen()),[0,0,0,0,0]);
+   assert.deepEqual(Array.from(multi.chosen()),Array.from(gallery[n].styles[0][1]));
    multi.$('forward').click();
-   assert.deepEqual(Array.from(multi.chosen()),[n,n,n,0,0]);
+   assert.deepEqual(Array.from(multi.chosen()),expected);
  }
  switchTo(live,2);switchTo(live,1);switchTo(live,3);await tick();
  assert.equal(live.current().renderedYard.key,'kitchen');

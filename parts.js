@@ -278,5 +278,950 @@ const parts = {
       "canopy-2.webp",
       "canopy-3.webp"
     ]
+  },
+  "poolWater": {
+    "left": 0,
+    "top": 505,
+    "width": 1672,
+    "height": 347,
+    "files": [
+      "poolWater-0.webp",
+      "poolWater-1.webp",
+      "poolWater-2.webp",
+      "poolWater-3.webp"
+    ]
+  },
+  "poolWall": {
+    "left": 447,
+    "top": 320,
+    "width": 730,
+    "height": 248,
+    "files": [
+      "poolWall-0.webp",
+      "poolWall-1.webp",
+      "poolWall-2.webp",
+      "poolWall-3.webp"
+    ]
+  },
+  "poolSpa": {
+    "left": 1159,
+    "top": 404,
+    "width": 383,
+    "height": 159,
+    "files": [
+      "poolSpa-0.webp",
+      "poolSpa-1.webp",
+      "poolSpa-2.webp",
+      "poolSpa-3.webp"
+    ]
+  },
+  "poolShade": {
+    "left": 0,
+    "top": 100,
+    "width": 405,
+    "height": 230,
+    "files": [
+      null,
+      "poolShade-1.webp",
+      "poolShade-2.webp",
+      "poolShade-3.webp"
+    ]
+  },
+  "poolLoungers": {
+    "left": 0,
+    "top": 322,
+    "width": 465,
+    "height": 258,
+    "files": [
+      null,
+      "poolLoungers-1.webp",
+      "poolLoungers-2.webp",
+      "poolLoungers-3.webp"
+    ]
+  },
+  "poolCabana": {
+    "left": 1373,
+    "top": 157,
+    "width": 278,
+    "height": 318,
+    "files": [
+      null,
+      "poolCabana-1.webp",
+      "poolCabana-2.webp",
+      "poolCabana-3.webp"
+    ]
+  },
+  "poolDeck": {
+    "left": 0,
+    "top": 838,
+    "width": 1672,
+    "height": 103,
+    "files": [
+      null,
+      "poolDeck-1.webp",
+      "poolDeck-2.webp",
+      "poolDeck-3.webp"
+    ]
+  },
+  "roofLounge": {
+    "left": 0,
+    "top": 424,
+    "width": 736,
+    "height": 517,
+    "files": [
+      null,
+      "roofLounge-1.webp",
+      "roofLounge-2.webp",
+      "roofLounge-3.webp"
+    ]
+  },
+  "roofFire": {
+    "left": 408,
+    "top": 568,
+    "width": 440,
+    "height": 212,
+    "files": [
+      null,
+      "roofFire-1.webp",
+      "roofFire-2.webp",
+      "roofFire-3.webp"
+    ]
+  },
+  "roofTree": {
+    "left": 610,
+    "top": 60,
+    "width": 586,
+    "height": 444,
+    "files": [
+      null,
+      "roofTree-1.webp",
+      "roofTree-2.webp",
+      "roofTree-3.webp"
+    ]
+  },
+  "roofStools": {
+    "left": 1203,
+    "top": 415,
+    "width": 348,
+    "height": 301,
+    "files": [
+      null,
+      "roofStools-1.webp",
+      "roofStools-2.webp",
+      "roofStools-3.webp"
+    ]
+  },
+  "roofLights": {
+    "left": 1334,
+    "top": 198,
+    "width": 213,
+    "height": 231,
+    "files": [
+      null,
+      "roofLights-1.webp",
+      "roofLights-2.webp",
+      "roofLights-3.webp"
+    ]
+  },
+  "spaSauna": {
+    "left": 24,
+    "top": 86,
+    "width": 688,
+    "height": 552,
+    "files": [
+      null,
+      "spaSauna-1.webp",
+      "spaSauna-2.webp",
+      "spaSauna-3.webp"
+    ]
+  },
+  "spaShower": {
+    "left": 651,
+    "top": 156,
+    "width": 394,
+    "height": 449,
+    "files": [
+      null,
+      "spaShower-1.webp",
+      "spaShower-2.webp",
+      "spaShower-3.webp"
+    ]
+  },
+  "spaTub": {
+    "left": 1016,
+    "top": 356,
+    "width": 641,
+    "height": 383,
+    "files": [
+      null,
+      "spaTub-1.webp",
+      "spaTub-2.webp",
+      "spaTub-3.webp"
+    ]
+  },
+  "spaPath": {
+    "left": 421,
+    "top": 549,
+    "width": 633,
+    "height": 392,
+    "files": [
+      null,
+      "spaPath-1.webp",
+      "spaPath-2.webp",
+      "spaPath-3.webp"
+    ]
+  },
+  "spaSeats": {
+    "left": 0,
+    "top": 468,
+    "width": 625,
+    "height": 427,
+    "files": [
+      null,
+      "spaSeats-1.webp",
+      "spaSeats-2.webp",
+      "spaSeats-3.webp"
+    ]
+  },
+  "spaBed": {
+    "left": 806,
+    "top": 622,
+    "width": 866,
+    "height": 319,
+    "files": [
+      null,
+      "spaBed-1.webp",
+      "spaBed-2.webp",
+      "spaBed-3.webp"
+    ]
   }
 };
+
+const newSpaces = [
+  {
+    "key": "pool",
+    "name": "Pool terrace",
+    "title": "Pool styles",
+    "foundation": 74800,
+    "prep": "Pool shell, spa & filtration",
+    "pan": 0.5,
+    "areas": [
+      {
+        "key": "poolWater",
+        "name": "Water finish",
+        "point": [
+          0.55,
+          0.718
+        ],
+        "crop": [
+          920,
+          688,
+          236
+        ],
+        "options": [
+          [
+            "Lagoon glass",
+            9700
+          ],
+          [
+            "Emerald mosaic",
+            13400
+          ],
+          [
+            "Cobalt ceramic",
+            9900
+          ],
+          [
+            "Ice pearl",
+            12000
+          ]
+        ]
+      },
+      {
+        "key": "poolWall",
+        "name": "Water wall",
+        "point": [
+          0.463,
+          0.445
+        ],
+        "crop": [
+          758,
+          452,
+          190
+        ],
+        "options": [
+          [
+            "Limestone fall",
+            8800
+          ],
+          [
+            "Bronze spouts",
+            10300
+          ],
+          [
+            "Honed travertine",
+            5300
+          ],
+          [
+            "Fluted clay falls",
+            11500
+          ]
+        ]
+      },
+      {
+        "key": "poolSpa",
+        "name": "Spa tile",
+        "point": [
+          0.815,
+          0.52
+        ],
+        "crop": [
+          1250,
+          483,
+          98
+        ],
+        "options": [
+          [
+            "Sage mosaic",
+            3650
+          ],
+          [
+            "Charcoal glass",
+            4100
+          ],
+          [
+            "Cobalt blue",
+            3490
+          ],
+          [
+            "Ivory fingers",
+            4280
+          ]
+        ]
+      },
+      {
+        "key": "poolShade",
+        "name": "Parasol",
+        "point": [
+          0.114,
+          0.235
+        ],
+        "crop": [
+          193,
+          223,
+          224
+        ],
+        "options": [
+          [
+            "Saffron stripe",
+            890
+          ],
+          [
+            "Woven raffia",
+            1350
+          ],
+          [
+            "Linen tassel",
+            1100
+          ],
+          [
+            "Rust canvas",
+            975
+          ]
+        ]
+      },
+      {
+        "key": "poolLoungers",
+        "name": "Sunbeds",
+        "point": [
+          0.147,
+          0.487
+        ],
+        "crop": [
+          138,
+          449,
+          186
+        ],
+        "options": [
+          [
+            "Teak pair",
+            3450
+          ],
+          [
+            "Wave rattan",
+            3950
+          ],
+          [
+            "Double daybed",
+            4890
+          ],
+          [
+            "Riviera stripe",
+            2900
+          ]
+        ]
+      },
+      {
+        "key": "poolCabana",
+        "name": "Cabana",
+        "point": [
+          0.91,
+          0.348
+        ],
+        "crop": [
+          1520,
+          361,
+          211
+        ],
+        "options": [
+          [
+            "Linen sofa",
+            4600
+          ],
+          [
+            "Hanging chair",
+            2190
+          ],
+          [
+            "Navy pair",
+            3490
+          ],
+          [
+            "Bistro set",
+            2990
+          ]
+        ]
+      },
+      {
+        "key": "poolDeck",
+        "name": "Pool deck",
+        "point": [
+          0.54,
+          0.936
+        ],
+        "crop": [
+          869,
+          892,
+          94
+        ],
+        "options": [
+          [
+            "Limestone",
+            13400
+          ],
+          [
+            "Hardwood",
+            16500
+          ],
+          [
+            "Painted tile",
+            14800
+          ],
+          [
+            "Herringbone",
+            11950
+          ]
+        ]
+      }
+    ],
+    "styles": [
+      [
+        "Capri",
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "Ubud",
+        [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      [
+        "Paros",
+        [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      ],
+      [
+        "Siena",
+        [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ]
+      ]
+    ]
+  },
+  {
+    "key": "rooftop",
+    "name": "Rooftop terrace",
+    "title": "Terrace styles",
+    "foundation": 22500,
+    "prep": "Roof preparation & paving",
+    "pan": 0.49,
+    "areas": [
+      {
+        "key": "roofLounge",
+        "name": "Lounge",
+        "point": [
+          0.168,
+          0.59
+        ],
+        "crop": [
+          267,
+          606,
+          350
+        ],
+        "options": [
+          [
+            "Ivory linen",
+            5760
+          ],
+          [
+            "Peacock teal",
+            6490
+          ],
+          [
+            "Terracotta",
+            6830
+          ],
+          [
+            "Moss green",
+            6250
+          ]
+        ]
+      },
+      {
+        "key": "roofFire",
+        "name": "Fire table",
+        "point": [
+          0.374,
+          0.74
+        ],
+        "crop": [
+          623,
+          650,
+          384
+        ],
+        "options": [
+          [
+            "Travertine",
+            4020
+          ],
+          [
+            "Carrara marble",
+            5910
+          ],
+          [
+            "Fluted concrete",
+            3750
+          ],
+          [
+            "Hammered copper",
+            6490
+          ]
+        ]
+      },
+      {
+        "key": "roofTree",
+        "name": "Feature tree",
+        "point": [
+          0.554,
+          0.33
+        ],
+        "crop": [
+          922,
+          286,
+          403
+        ],
+        "options": [
+          [
+            "Olive tree",
+            2410
+          ],
+          [
+            "Japanese maple",
+            1990
+          ],
+          [
+            "Lemon tree",
+            1530
+          ],
+          [
+            "Jacaranda",
+            2270
+          ]
+        ]
+      },
+      {
+        "key": "roofStools",
+        "name": "Bar stools",
+        "point": [
+          0.824,
+          0.572
+        ],
+        "crop": [
+          1361,
+          553,
+          257
+        ],
+        "options": [
+          [
+            "Woven cane",
+            1620
+          ],
+          [
+            "Black wire",
+            1370
+          ],
+          [
+            "Cream bouclé",
+            2340
+          ],
+          [
+            "Walnut swivel",
+            1920
+          ]
+        ]
+      },
+      {
+        "key": "roofLights",
+        "name": "Pendants",
+        "point": [
+          0.862,
+          0.319
+        ],
+        "crop": [
+          1440,
+          339,
+          161
+        ],
+        "options": [
+          [
+            "No pendants",
+            0
+          ],
+          [
+            "Woven rattan",
+            950
+          ],
+          [
+            "Opal globes",
+            1260
+          ],
+          [
+            "Black dome",
+            790
+          ]
+        ]
+      }
+    ],
+    "styles": [
+      [
+        "Skyline",
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "Jewel",
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      [
+        "Amalfi",
+        [
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      ],
+      [
+        "Botanic",
+        [
+          3,
+          3,
+          3,
+          3,
+          3
+        ]
+      ]
+    ]
+  },
+  {
+    "key": "spa",
+    "name": "Cedar spa",
+    "title": "Spa styles",
+    "foundation": 8650,
+    "prep": "Decking, drainage & services",
+    "pan": 0.5,
+    "areas": [
+      {
+        "key": "spaSauna",
+        "name": "Sauna",
+        "point": [
+          0.192,
+          0.307
+        ],
+        "crop": [
+          227,
+          295,
+          367
+        ],
+        "options": [
+          [
+            "Western red cedar",
+            15950
+          ],
+          [
+            "Charred cedar",
+            18450
+          ],
+          [
+            "Whitewashed ash",
+            17850
+          ],
+          [
+            "Forest green",
+            16750
+          ]
+        ]
+      },
+      {
+        "key": "spaShower",
+        "name": "Shower",
+        "point": [
+          0.469,
+          0.417
+        ],
+        "crop": [
+          845,
+          368,
+          305
+        ],
+        "options": [
+          [
+            "Fieldstone",
+            4280
+          ],
+          [
+            "Black marble",
+            6850
+          ],
+          [
+            "Travertine",
+            5970
+          ],
+          [
+            "Terracotta tile",
+            4880
+          ]
+        ]
+      },
+      {
+        "key": "spaTub",
+        "name": "Hot tub",
+        "point": [
+          0.756,
+          0.573
+        ],
+        "crop": [
+          1360,
+          540,
+          385
+        ],
+        "options": [
+          [
+            "Cedar & steel",
+            12800
+          ],
+          [
+            "Graphite & brass",
+            14950
+          ],
+          [
+            "Fluted stone",
+            19250
+          ],
+          [
+            "Jade mosaic",
+            17500
+          ]
+        ]
+      },
+      {
+        "key": "spaPath",
+        "name": "Pathway",
+        "point": [
+          0.399,
+          0.824
+        ],
+        "crop": [
+          695,
+          805,
+          265
+        ],
+        "options": [
+          [
+            "Stepping stones",
+            2160
+          ],
+          [
+            "Slate slabs",
+            2840
+          ],
+          [
+            "Timber rounds",
+            2390
+          ],
+          [
+            "Brick paving",
+            3240
+          ]
+        ]
+      },
+      {
+        "key": "spaSeats",
+        "name": "Seating",
+        "point": [
+          0.155,
+          0.674
+        ],
+        "crop": [
+          207,
+          668,
+          344
+        ],
+        "options": [
+          [
+            "Woven loungers",
+            2690
+          ],
+          [
+            "Clay club chairs",
+            3450
+          ],
+          [
+            "Ivory lounge",
+            3690
+          ],
+          [
+            "Teak Adirondacks",
+            2380
+          ]
+        ]
+      },
+      {
+        "key": "spaBed",
+        "name": "Planting",
+        "point": [
+          0.742,
+          0.857
+        ],
+        "crop": [
+          1292,
+          830,
+          216
+        ],
+        "options": [
+          [
+            "Coastal shrubs",
+            1360
+          ],
+          [
+            "Japanese maple",
+            1890
+          ],
+          [
+            "Blue agaves",
+            1470
+          ],
+          [
+            "Hydrangeas",
+            1590
+          ]
+        ]
+      }
+    ],
+    "styles": [
+      [
+        "Nordic",
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "Onyx",
+        [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      [
+        "Dune",
+        [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      ],
+      [
+        "Jade",
+        [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ]
+      ]
+    ]
+  }
+];

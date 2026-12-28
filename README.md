@@ -1,26 +1,34 @@
 <h1 align="center">Backyard3D</h1>
 
-<p align="center">Redesign four outdoor spaces, from the front driveway to a woodland lounge, and see the estimate change with each choice.</p>
+<p align="center">Design seven outdoor spaces and try 28 ready-made styles. Change one feature at a time and see the estimated cost update as you go.</p>
 
 <p align="center"><a href="https://djordje3002.github.io/Backyard3D/"><strong>Open the designer ↗</strong></a> &nbsp; · &nbsp; Canvas 2D · WebP layers · Offline support</p>
 
+| [Pool terrace](https://djordje3002.github.io/Backyard3D/#pool) | [Rooftop terrace](https://djordje3002.github.io/Backyard3D/#rooftop) | [Cedar spa](https://djordje3002.github.io/Backyard3D/#spa) |
+| --- | --- | --- |
+| [![Pool with a limestone waterfall](images/pool-style-0.webp)](https://djordje3002.github.io/Backyard3D/#pool) | [![Skyline lounge with a fire table](images/rooftop-style-0.webp)](https://djordje3002.github.io/Backyard3D/#rooftop) | [![Garden sauna and hot tub](images/spa-style-0.webp)](https://djordje3002.github.io/Backyard3D/#spa) |
+| Mix water finishes, waterfall designs, spa tiles, parasols, sunbeds, cabana seating and decking. | Pair a lounge with a fire table, then pick a tree, bar stools and pendant lights. | Choose a sauna finish, shower, hot tub, seating, pathway and planting. |
+| **16,384** combinations | **1,024** combinations | **4,096** combinations |
+
+Use the arrow next to the Grove logo to switch spaces. Each link opens a specific setting. Your selection of materials stays in your browser. [See the new artwork and generation prompts](SCENES.md).
+
 | Backyard | Front driveway |
 | --- | --- |
-| [![Backyard](images/backyard-cover.webp)](https://djordje3002.github.io/Backyard3D/) | [![Front driveway](images/driveway-style-0.webp)](https://djordje3002.github.io/Backyard3D/) |
+| [![Backyard](images/backyard-cover.webp)](https://djordje3002.github.io/Backyard3D/#grove) | [![Front driveway](images/driveway-style-0.webp)](https://djordje3002.github.io/Backyard3D/#driveway) |
 | Change eight areas, including the path, patio, tree and hanging decor. | Choose paving, a parked car or an empty drive, edge lights, a lawn treatment and a front door. Cars are for scale and add no cost. |
 | **Woodland lounge** | **Outdoor kitchen** |
-| [![Woodland seating at dusk](images/firepit-style-0.webp)](https://djordje3002.github.io/Backyard3D/) | [![Outdoor kitchen under a timber pergola](images/kitchen-style-0.webp)](https://djordje3002.github.io/Backyard3D/) |
+| [![Woodland seating at dusk](images/firepit-style-0.webp)](https://djordje3002.github.io/Backyard3D/#firepit) | [![Outdoor kitchen under a timber pergola](images/kitchen-style-0.webp)](https://djordje3002.github.io/Backyard3D/#kitchen) |
 | Choose overhead lights, cushions, a fire pit or coffee table, ground cover and a path. | Try pergola finishes, furniture, cooking equipment, planting and ground cover. |
 
 [Try a design](#try-a-design) · [Rendering](#how-it-works) · [Tests](#testing) · [Run locally](#run-locally)
 
-## Four spaces, separate histories
+## Seven spaces, separate histories
 
 Swap a garden path, make a change in the driveway, then return to the backyard and undo. Each space keeps its own history. Fixed-view artwork and transparent WebP layers let one part change without shifting the rest.
 
-[The test suite](verify.cjs) checks pricing and assets across **163,072 configurations**, including 160,000 backyards. Visual alignment is checked separately.
+[The test suite](verify.cjs) checks pricing and assets across **184,576 configurations**, including 160,000 backyards. Visual alignment is checked separately.
 
-The driveway, woodland lounge and outdoor kitchen each have five features with four options apiece, giving 1,024 combinations per space. Use **Save design** in each space you want to keep between visits.
+The driveway, woodland lounge, rooftop and outdoor kitchen each have five features with four options apiece, giving 1,024 combinations per space. Use **Save design** in each space you want to keep between visits.
 
 **[Download the offline designer](https://github.com/Djordje3002/Backyard3D/raw/refs/heads/main/Backyard3D.html)** · [Compare styles](#four-starting-points) · [Run locally](#run-locally) · [How it works](#how-it-works)
 
@@ -84,9 +92,9 @@ For static hosting, deploy `index.html`, `design.css`, `app.js`, `parts.js` and 
 
 The renderer composites AI-generated garden imagery on a 1,672 × 941 canvas. A fixed viewpoint keeps overlays aligned and lets the app reuse each part across many designs. On narrow screens you can pan the crop. The camera angle stays fixed.
 
-- **Four base scenes with transparent WebP overlays.** Each feature is drawn over the matching scene. The car and fire bowl sit in front of the paving and cushions.
+- **Seven base scenes with transparent WebP overlays.** Each feature is drawn over the matching scene. The car and fire bowl sit in front of the paving and cushions.
 - **Selections by yard.** A design stores one option index for each area. To change one part, the renderer draws the base scene and the selected overlays in order. All artwork ships with the app.
-- **Smooth previews.** When the pointer moves between options, the next transition starts from the visible frame. Leaving an option restores the last committed design. Reduced-motion preferences disable the fade.
+- **Smooth previews.** When the pointer moves between options, the next transition starts from the visible frame. Leaving an option restores the last committed design. The pool animates a narrow strip of reflected light, keeping the steps and spillways fixed. Reduced-motion preferences disable both effects.
 - **Local state.** Save stores the latest selection per yard under `grove-design` (original) or a yard-specific suffix, and the last saved yard under `grove-yard` in browser storage when available. Downloads can be kept separately. Browser profiles, local files and different server addresses may have separate saved designs.
 
 ### Pricing and quote requests
@@ -100,7 +108,7 @@ Each space has its own base cost. The original backyard adds a fixed **$3,850 AU
 | File | Where to make changes |
 | --- | --- |
 | [app.js](app.js) | Edit `gardenAreas` and `yards` for names, prices, marker positions and thumbnail crops. Edit `gardenStyles` or each yard’s `styles` for presets and `foundation` for the base cost. |
-| [parts.js](parts.js) | Match an option index to its WebP filename and position on the canvas. A null entry leaves the base visible. |
+| [parts.js](parts.js) | Edit the three new scenes in `newSpaces`. Match an option index to its WebP filename and position on the canvas. A null entry leaves the base visible. |
 | [images](images/) | Replace artwork, masks baked into overlays, preset thumbnails or gallery images. |
 | [design.css](design.css) | Adjust layout, colours, responsive controls and motion. |
 | [index.html](index.html) | Edit the toolbar, branding, labels and dialogs. |
@@ -111,7 +119,7 @@ When adding a choice, append the option and its filename at the same index. Pres
 
 ### Testing
 
-The test script enumerates all 163,072 selections, validates prices and overlay dimensions, checks embedded assets against the source files, and exercises the controls with simulated browser objects. It does not test visual alignment. For a visual check, try brick paving beside lawn and timber decking, then switch the foreground flowers while the path stays fixed.
+The test script enumerates all 184,576 selections, validates prices and overlay dimensions, checks embedded assets against the source files, and exercises the controls with simulated browser objects. It does not test visual alignment. For a visual check, try brick paving beside lawn and timber decking, then switch the foreground flowers while the path stays fixed.
 
 | Keyboard shortcut | Action |
 | --- | --- |

@@ -7,7 +7,7 @@ const types = {'.html':'text/html; charset=utf-8', '.css':'text/css', '.js':'tex
 async function serve(req, res) {
   const route = req.url.split('?')[0];
   const name = route === '/' ? 'index.html' : route.slice(1);
-  if (!['GET','HEAD'].includes(req.method) || !/^(index\.html|design\.css|app\.js|parts\.js|images\/[a-z0-9-]+\.webp)$/.test(name)) {
+  if (!['GET','HEAD'].includes(req.method) || !/^(index\.html|design\.css|app\.js|parts\.js|images\/[a-zA-Z0-9-]+\.webp)$/.test(name)) {
     res.writeHead(404).end('Not found');
     return;
   }
