@@ -83,8 +83,10 @@ for(const y of yards){
   y.undo=[];y.redo=[];
   try{
     const saved=JSON.parse(localStorage.getItem(storageKey(y)));
-    // Original saves predate the last two controls on each yard.
-    if(Array.isArray(saved) && saved.length===y.areas.length-2)saved.push(0,0);
+    // Older indexes predate the appended controls. Their default choices add no cost.
+    const missing=newSpaces.includes(y)?3:2;
+    if(Array.isArray(saved)&&saved.length===y.areas.length-missing)saved.push(...Array(missing).fill(0));
+    y.night=localStorage.getItem(storageKey(y)+'-light')==='night';
     if(valid(saved,y.areas))y.selection=saved;
   }catch{}
 }
@@ -114,7 +116,119 @@ function loadScene(state,y=yard) {
     return file?photo(file):null;
   })]);
 }
-function compose(canvas,[garden,...tiles],y=yard) {
+// The fixtures follow the scene coordinates, so new materials and exported
+// snapshots receive the same light. The mask is computed only when a design changes.
+const lightPlans={
+  grove:[[128,400,240,400],[405,470,315,195],[951,415,225,224],[1415,356,228,287],[640,769,262,178]],
+  driveway:[[563,501,227,200],[839,510,252,175],[870,775,363,160],[1584,690,157,146],[1216,490,210,180]],
+  kitchen:[[566,575,505,341],[1378,485,420,318],[188,571,124,280],[1064,710,348,170]],
+  firepit:[[727,538,503,265],[757,195,601,144],[1373,479,237,176],[231,635,211,153],[1544,723,189,139]],
+  pool:[[193,426,315,216],[703,301,310,259],[1130,344,235,264],[1516,360,215,259],[810,477,302,119]],
+  rooftop:[[584,622,426,260],[907,419,225,203],[1442,421,393,266],[1461,714,385,187]],
+  spa:[[383,406,415,340],[876,494,221,208],[995,788,183,184],[573,643,178,142],[1546,520,120,211]]
+};
+const glowPlan={
+  grove:[[140,471],[392,517],[1003,498],[1436,473],[518,632],[705,802]],
+  driveway:[[740,461],[936,461],[1498,678],[1620,753]],
+  kitchen:[[505,267],[818,282],[1208,355],[1450,356]],
+  firepit:[[281,644],[1526,700],[1298,477],[541,515],[975,511]],
+  pool:[[1526,237],[489,361],[1020,348],[221,385]],
+  rooftop:[[1400,411],[912,392],[1540,573]],
+  spa:[[166,303],[568,304],[818,535],[921,502],[686,592],[837,670],[921,790]]
+};
+let night=false;
+function illuminate(g,y,state){
+  const {key}=y;
+  const mask=makeCanvas(836,471),m=mask.getContext('2d');
+  m.scale(.5,.5);
+  const fill=(c,x,y,rx,ry,rgba)=>{
+    c.save();c.translate(x,y);c.scale(rx,ry);
+    const gradient=c.createRadialGradient(0,0,0,0,0,1);
+    gradient.addColorStop(0,rgba);gradient.addColorStop(1,'transparent');
+    c.fillStyle=gradient;c.fillRect(-1,-1,2,2);c.restore();
+  };
+  const sky=m.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,'#142750');sky.addColorStop(.33,'#384e7a');sky.addColorStop(1,'#253e65');
+  m.fillStyle=sky;m.fillRect(0,0,W,H+1);
+  m.globalCompositeOperation='lighter';
+  for(const [x,cy,rx,ry] of lightPlans[key])fill(m,x,cy,rx*1.25,ry*1.25,'#ffab54d9');
+  if(key==='pool'){
+    fill(m,807,715,1072,252,'#36bbd8ee');
+    fill(m,1346,468,244,87,'#43adc9c2');
+    fill(m,152,714,260,200,'#2cb0d4bc');
+  }
+  if(key==='spa')fill(m,1310,505,318,117,'#53cedace');
+  if(key==='rooftop')fill(m,382,394,558,146,'#ff72575e');
+  // Coordinates are aligned with each selected luminaire, including the
+  // alternatives whose centres move when their shape changes.
+  const bulbs=[];
+  if(key==='spa'){
+    const clusters=[[],
+      [[951,277,12],[983,294,12],[1016,306,12],[1050,314,12],[1083,319,12],[1117,319,12],[1151,314,12],[1184,305,12],[1215,292,12],[1244,275,12]],
+      [[1059,307,48],[1135,348,33],[1193,297,34]],
+      [[1003,310,42],[1100,361,41],[1198,310,40]]
+    ];
+    bulbs.push(...clusters[state[6]]);
+    if(state[8]===1)fill(m,1427,359,155,50,'#ffce7ea1');
+  }else if(key==='rooftop'){
+    const inTree=[[],[[193,291,43],[282,232,32]],[[209,285,43],[278,233,30],[305,158,16]],[]];
+    const pendants=[[],[[1420,336,26],[1474,328,22]],[[1417,313,13],[1446,337,18],[1479,363,16]],[[1436,346,17]]];
+    bulbs.push(...inTree[state[5]],...pendants[state[4]]);
+  }
+  for(const [x,cy,r] of bulbs)fill(m,x,cy,r*2.3,r*2.3,'#ffd073fc');
+  g.save();
+  g.globalCompositeOperation='multiply';
+  g.drawImage(mask,0,0,W,H);
+  g.globalCompositeOperation='screen';
+  const lamp=(x,cy,size=1)=>{
+    fill(g,x,cy,94*size,76*size,'#ff8b1944');
+    fill(g,x,cy,28*size,27*size,'#ffab3cac');
+    fill(g,x,cy,8*size,8*size,'#fff8da');
+    fill(g,x,cy,4*size,4*size,'#fffcec');
+  };
+  for(const [x,cy] of glowPlan[key])lamp(x,cy);
+  for(const [x,cy,r] of bulbs){
+    fill(g,x,cy,r*2.25,r*2.25,'#ff951f56');
+    fill(g,x,cy,r*1.2,r*1.2,'#ffbd4db5');
+    fill(g,x,cy,r*.62,r*.62,'#fffbd5d9');
+  }
+  if(key==='pool'){
+    for(const [x,cy] of [[319,539],[569,534],[1114,534],[1463,550]]){
+      fill(g,x,cy+60,180,125,'#02dad578');
+      fill(g,x,cy+10,68,42,'#38ecfbb0');
+      fill(g,x,cy,14,7,'#f9feff');
+      for(let i=1;i<18;i++)fill(g,x+Math.sin(i*2)*9,cy+i*6,18+i*1.7,2,'#9efdfb47');
+    }
+    fill(g,839,539,230,39,'#34d8ee4d');
+  }else if(key==='rooftop'){
+    // Tiny specks of window light and broken reflections along the river.
+    for(const [x,top,w] of [[274,343,23],[321,318,33],[353,342,37],[397,331,24],[430,342,55],[491,267,43],[550,328,22],[577,283,26],[603,327,19],[632,303,25],[670,302,24]]){
+      for(let j=0;j<70;j++){
+        const a=(j+3)*(x+1);
+        if(Math.sin(a*.2)>.25){
+          g.fillStyle=j%3?'#ffc563bd':'#ffeadaed';
+          g.fillRect(x+5+Math.floor((1+Math.sin(a))*2)*(w-10)/4,top+6+Math.floor((1+Math.cos(3*a))*(387-top)/12)*6,2.4,2.8);
+        }
+      }
+    }
+    for(let i=1;i<=40;i++){
+      lamp(16*i,406+4*Math.sin(i*1.86),.28);
+      fill(g,16*i,435,5,26,'#ffa75247');
+    }
+  }else if(key==='spa'){
+    fill(g,1320,488,229,35,'#62d4ea73');
+    fill(g,405,448,216,173,'#ff841f29');
+  }else if(key==='driveway'){
+    for(const [x,cy] of [[566,278],[839,274],[1054,286],[553,488]])fill(g,x,cy,86,68,'#ffb54b6f');
+  }
+  if(key==='rooftop'||(key==='firepit'&&state[2]!==3)){
+    const roof=key==='rooftop';
+    fill(g,roof?621:748,roof?599:513,196,130,'#ff8d1f50');
+  }
+  g.restore();
+}
+
+function compose(canvas,[garden,...tiles],y=yard,state=chosen,afterDark=night) {
   const context=canvas.getContext('2d');
   context.drawImage(garden,0,0);
   tiles.forEach((tile,i)=>{
@@ -123,10 +237,11 @@ function compose(canvas,[garden,...tiles],y=yard) {
       context.drawImage(tile,rect.left,rect.top);
     }
   });
+  if(afterDark)illuminate(context,y,state);
   return canvas;
 }
-async function paint(canvas,state,y=yard) {
-  return compose(canvas,await loadScene(state,y),y);
+async function paint(canvas,state,y=yard,afterDark=night) {
+  return compose(canvas,await loadScene(state,y),y,state,afterDark);
 }
 
 // The canvas underneath is always the new design. Only the opacity of the
@@ -142,6 +257,7 @@ const surface=ripples.getContext('2d');
 let waterFrame;
 function animateWater(){
   cancelAnimationFrame(waterFrame);
+  surface.clearRect(0,0,W,288);
   ripples.hidden=renderedYard?.key!=='pool'||reduced.matches||document.hidden;
   if(ripples.hidden)return;
   let last=-100;
@@ -168,7 +284,7 @@ previous.setAttribute('aria-hidden','true');
 Object.assign(previous.style,{position:'absolute',inset:'0',width:'100%',height:'100%',opacity:'0'});
 $('photo').append(previous);
 const previousCtx=previous.getContext('2d');
-let fade, requested, rendered, revision=0;
+let fade, requested, rendered, revision=0, requestedNight, renderedNight;
 let priceFrame, priceTarget, shownPrice=0, renderedYard, requestedYard;
 function price(state,duration) {
   const target=total(state);
@@ -189,7 +305,8 @@ function price(state,duration) {
   update(start);
 }
 async function display(state) {
-  if(requestedYard===yard && same(requested,state))return;
+  if(requestedYard===yard && same(requested,state) && requestedNight===night)return;
+  requestedNight=night;
   requestedYard=yard;
   requested=state;
   const token=++revision;
@@ -202,8 +319,8 @@ async function display(state) {
     $('retry').onclick=()=>{$('dialog').close();display(chosen);};
     return;
   }
-  if(token!==revision || (renderedYard===yard && same(rendered,state)))return;
-  const switching=rendered && renderedYard!==yard;
+  if(token!==revision || (renderedYard===yard && same(rendered,state) && renderedNight===night))return;
+  const switching=rendered && (renderedYard!==yard || night!==renderedNight);
   const changed=switching?2:rendered?state.filter((id,i)=>id!==rendered[i]).length:0;
   const animate=changed && !reduced.matches && previous.animate;
   const duration=switching?800:changed>1?720:540;
@@ -221,7 +338,12 @@ async function display(state) {
     fade=null;
   }
   if(animate)previousCtx.drawImage(scene,0,0);
-  compose(scene,images);
+  compose(scene,images,yard,state);
+  renderedNight=night;
+  $('photo').classList.toggle('has-float',yard.key==='pool'&&state[9]!==0);
+  $('photo').classList.toggle('has-fire',yard.key==='rooftop');
+  $('photo').classList.toggle('has-steam',yard.key==='spa');
+  $('photo').style.backgroundImage='';
   rendered=state;renderedYard=yard;
   animateWater();
   if(animate) {
@@ -299,9 +421,12 @@ function switchYard(next){
   }
   yard=next;
   document.title=yard.name+' · Grove Landscapes';
+  if(!renderedYard)$('photo').style.backgroundImage='url("'+thumbnail(yard,0)+'")';
   ({areas,styles,foundation,selection:chosen,undo:historyStack,redo:future,pan}=yard);
-  $('yard-switch').setAttribute('aria-label','Choose yard, current yard '+yard.name);
+  $('yard-switch').setAttribute('aria-label','Choose a space, current space '+yard.name);
   $('style-title').innerHTML=icon('layers')+yard.title;
+  $('element-count').textContent=areas.length+' elements';
+  $('elements').setAttribute('aria-label','Edit all '+areas.length+' elements');
   $('styles').replaceChildren();
   $('markers').replaceChildren();
   buildControls();
@@ -333,6 +458,7 @@ $('yard-switch').onclick=()=>{
     btn.onpointerenter=btn.onfocus=()=>{loadScene(y.selection,y).catch(()=>{});};
     btn.onclick=()=>{
       $('dialog').close();
+      if(y!==yard)setLighting(!!y.night);
       switchYard(y);
       // A scene link is shareable. Saved choices remain private to this browser.
       try{history.replaceState(null,'','#'+y.key);}catch{}
@@ -369,7 +495,7 @@ function openPicker(i,keyboard){
   $('picker-title').textContent=area.name;
   $('options').replaceChildren();
   area.options.forEach(([name,cost],id)=>{
-    const el=addButton('options','option','<canvas width="112" height="112" aria-hidden="true"></canvas><span>'+name+'<small>'+(area.key==='vehicle'?'Preview only':money(cost))+'</small></span>'+badge);
+    const el=addButton('options','option','<canvas width="112" height="112" aria-hidden="true"></canvas><span>'+name+'<small>'+((area.key==='vehicle'||area.key==='spaView')?'Preview only':money(cost))+'</small></span>'+badge);
     swatch(el.firstChild,i,id);
     el.setAttribute('aria-pressed',chosen[i]===id);
     withPreview(el,()=>selectOption(i,id));
@@ -379,7 +505,7 @@ function openPicker(i,keyboard){
   $('designer').classList.add('editing');
   markers[i].setAttribute('aria-expanded','true');
   $('picker').hidden=false;$('picker').scrollTop=0;
-  if(bottomSheet.matches)pan=area.point[0];
+  if(bottomSheet.matches||$('photo').offsetWidth>innerWidth+40)pan=area.point[0];
   layout();
   if(keyboard)$('options').children[chosen[i]].focus({preventScroll:true});
 }
@@ -396,6 +522,7 @@ function layout(){
   const pw=Math.max(w,ph*(small?1.49:1.55));
   const x=clamp(w/2-pan*pw,w-pw,0),y=(usable-ph)*(yard.key==='pool' ? .85 : .47);
   Object.assign($('photo').style,{width:pw+'px',height:ph+'px',transform:'translate3d('+x+'px,'+y+'px,0)'});
+  Object.assign($('original').style,{width:pw+'px',height:ph+'px',transform:$('photo').style.transform});
   $('stage').style.cursor=pw>w+2?'grab':'default';
   const headerBottom=document.querySelector('header').getBoundingClientRect().bottom;
   const stylesRight=document.querySelector('.styles').getBoundingClientRect().right;
@@ -410,7 +537,7 @@ function layout(){
     const target=clamp(y+v*ph,minY,maxY);
     // Panning can pin multiple offscreen markers to the same edge. Keep
     // each tap target reachable, moving it only as far as necessary.
-    const gap=h<500?40:49;
+    const gap=h<500?35:47;
     const nearby=placed.filter(p=>Math.abs(p.left-left)<p.half+half+12);
     const slots=[target,...nearby.flatMap(p=>[p.top-gap,p.top+gap])];
     const top=slots.filter(t=>t>=minY && t<=maxY && nearby.every(p=>Math.abs(t-p.top)>=gap-.1))
@@ -456,14 +583,79 @@ $('stage').onpointermove=e=>{
   pan=clamp(drag.pan+(drag.x-e.clientX)/width,innerWidth/(2*width),1-innerWidth/(2*width));layout();
 };
 $('stage').onlostpointercapture=()=>{drag=null;$('stage').classList.remove('dragging');};
+// The catalogue is also a way into off-screen areas when the mobile camera is cropped.
+$('elements').onclick=()=>{
+  popup(yard.name+' elements','<div id="catalog"></div><div id="catalog-foot"><span>Indicative estimate<strong>'+money(total(chosen))+' AUD</strong></span><button class="secondary" id="catalog-reset">'+icon('reset')+'Reset design</button></div>');
+  areas.forEach((area,i)=>{
+    const el=addButton('catalog','catalog-item','<canvas width="112" height="112" aria-hidden="true"></canvas><span>'+area.name+'<small>'+area.options[chosen[i]][0]+'</small></span>'+icon('chevron'));
+    swatch(el.firstChild,i,chosen[i]);
+    el.onclick=e=>{$('dialog').close();openPicker(i,e.detail===0);};
+  });
+  $('catalog-reset').onclick=()=>{$('dialog').close();$('revert').click();};
+};
+
+function setLighting(value){
+  night=value;
+  $('day').setAttribute('aria-pressed',!night);
+  for(const id of ['night','relight'])$(id).setAttribute('aria-pressed',night);
+  $('designer').classList.toggle('night',night);
+}
+function changeLight(value){
+  closePicker();
+  setLighting(value);
+  yard.night=value;
+  sync();
+}
+$('day').onclick=()=>changeLight(false);
+$('night').onclick=()=>changeLight(true);
+$('relight').onclick=()=>changeLight(!night);
+
+let comparison=false, comparisonVersion=0;
+const wipe=$('wipe');
+function positionDivider(){
+  const percent=clamp(Number(wipe.value),0,100);
+  $('original-frame').style.clipPath='inset(0 '+(100-percent)+'% 0 0)';
+  $('divider').style.left=percent+'%';
+}
+wipe.oninput=positionDivider;
+async function renderReference(){
+  const version=++comparisonVersion;
+  const index=Number($('reference').value);
+  const reference=makeCanvas();
+  try{await paint(reference,styles[index][1],yard,false);}
+  catch{
+    if(version!==comparisonVersion)return;
+    togglePreview();
+    popup('Comparison unavailable','<p>Check your connection and try again.</p>');
+    return;
+  }
+  if(version!==comparisonVersion||!comparison)return;
+  $('original').getContext('2d').drawImage(reference,0,0);
+  $('comparison').hidden=false;
+}
+$('reference').onchange=renderReference;
+function setComparison(enabled){
+  comparison=enabled;
+  ++comparisonVersion;
+  $('see-both').setAttribute('aria-pressed',enabled);
+  $('comparison').hidden=true;
+  if(!enabled)return;
+  $('reference').innerHTML=styles.map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('');
+  $('reference').value=!night&&same(styles[0][1],chosen)?'1':'0';
+  wipe.value='50';positionDivider();renderReference();
+}
+$('see-both').onclick=()=>setComparison(!comparison);
+$('compare').onclick=()=>{togglePreview();setComparison(true);};
 function togglePreview(){
   closePicker();show(chosen);preview=!preview;
+  if(!preview)setComparison(false);
   $('designer').classList.toggle('preview',preview);
-  $('exit').hidden=!preview;
+  $('preview-tools').hidden=!preview;
   layout();
   (preview?$('exit'):$('preview')).focus({preventScroll:true});
 }
 $('preview').onclick=$('exit').onclick=togglePreview;
+
 document.addEventListener('keydown',e=>{
   if($('dialog').open)return;
   if(e.key==='Escape'){if(preview)togglePreview();else closePicker(true);}
@@ -484,7 +676,7 @@ $('dialog').onclick=e=>{
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('dialog').close();
 };
 function brief(){
-  return ['Hello,','Could you please quote for this design?','Project: '+yard.name,'',...chosen.map((n,i)=>areas[i].name+' — '+areas[i].options[n][0]),'','Indicative budget: '+money(total(chosen))+' AUD','','Site address: ','Preferred start date: ','Contact details: '].join('\n');
+  return ['Hello,','Could you please quote for this design?','Project: '+yard.name,designLink(),'',...chosen.map((n,i)=>areas[i].name+' — '+areas[i].options[n][0]),'','Indicative budget: '+money(total(chosen))+' AUD','','Site address: ','Preferred start date: ','Contact details: '].join('\n');
 }
 function download(href,name){
   const link=document.createElement('a');link.href=href;link.download=name;
@@ -492,9 +684,20 @@ function download(href,name){
 }
 $('save').onclick=async()=>{
   const selection=chosen.slice();
+  const shared=designLink();
   let message='Download your design image and selections.';
-  try{localStorage.setItem(storageKey(yard),JSON.stringify(selection));localStorage.setItem('grove-yard',yard.key);message='Saved in this browser. Your design will reopen the next time you visit.';}catch{}
-  popup('Save design','<div id="snapshot"></div><p>'+message+'</p><button class="primary" id="picture" disabled>'+icon('download')+'Download image</button><button class="secondary" id="list">Download selections</button>');
+  try{localStorage.setItem(storageKey(yard),JSON.stringify(selection));localStorage.setItem('grove-yard',yard.key);localStorage.setItem(storageKey(yard)+'-light',night?'night':'original');message='Saved in this browser. Your design will reopen the next time you visit.';}catch{}
+  if(location.hash.includes('/'))try{history.replaceState(null,'',shared.slice(shared.indexOf('#')));}catch{}
+  popup('Save design','<div id="snapshot"></div><p>'+message+'</p><button class="primary" id="copy-link">'+icon('link')+'Copy design link</button><button class="secondary" id="picture" disabled>'+icon('download')+'Download image</button><button class="secondary" id="list">Download selections</button>');
+  $('copy-link').onclick=async()=>{
+    const button=$('copy-link');
+    try{await navigator.clipboard.writeText(shared);button.textContent='Design link copied';}
+    catch{
+      const field=document.createElement('input');
+      field.id='link-fallback';field.readOnly=true;field.value=shared;field.setAttribute('aria-label','Design link');
+      button.replaceWith(field);field.select();
+    }
+  };
   const snapshot=$('snapshot');
   const canvas=await paint(makeCanvas(),selection);
   if(snapshot!==$('snapshot'))return;
@@ -523,11 +726,24 @@ $('quote').onclick=async()=>{
   const thumb=await paint(makeCanvas(),chosen);
   summary.append(thumb);
 };
+function designLink(){
+  const base=location.protocol==='file:'?'https://djordje3002.github.io/Backyard3D/':(location.href||'').split('#')[0];
+  return base+'#'+yard.key+'/'+chosen.join('')+(night?'/night':'');
+}
 function openAddress(){
-  const key=location.hash.slice(1);
-  const selected=yards.find(y=>y.key===key)||yards.find(y=>y.key===lastYard)||yards[0];
+  const [key,code,light,extra]=location.hash.slice(1).split('/');
+  const linked=yards.find(y=>y.key===key);
+  const selected=linked||yards.find(y=>y.key===lastYard)||yards[0];
   if($('dialog').open)$('dialog').close();
+  if(preview)togglePreview();
+  closePicker();
+  const incoming=code&&/^\d+$/.test(code)?Array.from(code,Number):[];
+  const share=linked&&valid(incoming,linked.areas)&&(!light||light==='night')&&extra===undefined;
+  setLighting(share?light==='night':!!selected.night);
   switchYard(selected);
+  selected.night=night;
+  if(share)commit(incoming);
+  else sync();
 }
 addEventListener('hashchange',openAddress);
 openAddress();

@@ -1,6 +1,6 @@
 {
   "name": "backyard3d",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Design seven outdoor spaces with layered WebP images, 28 styles and live cost estimates.",
   "scripts": {

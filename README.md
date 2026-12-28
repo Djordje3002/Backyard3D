@@ -7,10 +7,10 @@
 | [Pool terrace](https://djordje3002.github.io/Backyard3D/#pool) | [Rooftop terrace](https://djordje3002.github.io/Backyard3D/#rooftop) | [Cedar spa](https://djordje3002.github.io/Backyard3D/#spa) |
 | --- | --- | --- |
 | [![Pool with a limestone waterfall](images/pool-style-0.webp)](https://djordje3002.github.io/Backyard3D/#pool) | [![Skyline lounge with a fire table](images/rooftop-style-0.webp)](https://djordje3002.github.io/Backyard3D/#rooftop) | [![Garden sauna and hot tub](images/spa-style-0.webp)](https://djordje3002.github.io/Backyard3D/#spa) |
-| Mix water finishes, waterfall designs, spa tiles, parasols, sunbeds, cabana seating and decking. | Pair a lounge with a fire table, then pick a tree, bar stools and pendant lights. | Choose a sauna finish, shower, hot tub, seating, pathway and planting. |
-| **16,384** combinations | **1,024** combinations | **4,096** combinations |
+| Mix water finishes, waterfall designs, spa tiles, parasols, sunbeds, cabana seating, decking, trees, flowers and floats. | Pair a lounge with a fire table, then pick a tree, hanging accents, bar stools, pendants, pergola and planter. | Choose a sauna exterior and interior, shower, hot tub, seating, pathway, planting, lighting and scenery. |
+| **1,048,576** combinations | **65,536** combinations | **262,144** combinations |
 
-Use the arrow next to the Grove logo to switch spaces. Each link opens a specific setting. Your selection of materials stays in your browser. [See the new artwork and generation prompts](SCENES.md).
+Use the arrow next to the Grove logo to switch spaces. The links above open the original scenes or your latest locally saved choices. [See the new artwork and generation prompts](SCENES.md).
 
 | Backyard | Front driveway |
 | --- | --- |
@@ -20,15 +20,22 @@ Use the arrow next to the Grove logo to switch spaces. Each link opens a specifi
 | [![Woodland seating at dusk](images/firepit-style-0.webp)](https://djordje3002.github.io/Backyard3D/#firepit) | [![Outdoor kitchen under a timber pergola](images/kitchen-style-0.webp)](https://djordje3002.github.io/Backyard3D/#kitchen) |
 | Choose overhead lights, cushions, a fire pit or coffee table, ground cover and a path. | Try pergola finishes, furniture, cooking equipment, planting and ground cover. |
 
+## Explore the new controls
+
+- [Try the Ubud pool at night](https://djordje3002.github.io/Backyard3D/#pool/1111111133/night). Switch **Original** and **Night** to preview the same selections under different lighting. The night view is a visual simulation. Preview lighting and the optional spa scenery add no cost.
+- [Change the rooftop](https://djordje3002.github.io/Backyard3D/#rooftop/11111111). Tap **8 elements** to see thumbnails of every selected feature. Pick one to jump directly to its alternatives. On phones, drag the photo sideways to explore.
+- [Compare two spa designs](https://djordje3002.github.io/Backyard3D/#spa/222222222). Choose **Preview** then **Compare**. Select a reference style at the top left and drag the centre handle, or focus the slider and use the arrow keys. The left side keeps its original lighting while the moon button changes the right side.
+- **Save design** keeps a local copy of the selection. **Copy design link** creates a URL that includes the space, option indexes and lighting. Anyone with the link can reopen those choices. The offline edition creates links to the public demo.
+
 [Try a design](#try-a-design) · [Rendering](#how-it-works) · [Tests](#testing) · [Run locally](#run-locally)
 
 ## Seven spaces, separate histories
 
 Swap a garden path, make a change in the driveway, then return to the backyard and undo. Each space keeps its own history. Fixed-view artwork and transparent WebP layers let one part change without shifting the rest.
 
-[The test suite](verify.cjs) checks pricing and assets across **184,576 configurations**, including 160,000 backyards. Visual alignment is checked separately.
+[The test suite](verify.cjs) checks pricing and assets across **1,539,328 configurations**, including 160,000 backyards. The count excludes lighting previews. Visual alignment is checked separately.
 
-The driveway, woodland lounge, rooftop and outdoor kitchen each have five features with four options apiece, giving 1,024 combinations per space. Use **Save design** in each space you want to keep between visits.
+The driveway, woodland lounge and outdoor kitchen each have five features with four options apiece, giving 1,024 combinations per space. Use **Save design** in each space you want to keep between visits.
 
 **[Download the offline designer](https://github.com/Djordje3002/Backyard3D/raw/refs/heads/main/Backyard3D.html)** · [Compare styles](#four-starting-points) · [Run locally](#run-locally) · [How it works](#how-it-works)
 
@@ -94,7 +101,7 @@ The renderer composites AI-generated garden imagery on a 1,672 × 941 canvas. A 
 
 - **Seven base scenes with transparent WebP overlays.** Each feature is drawn over the matching scene. The car and fire bowl sit in front of the paving and cushions.
 - **Selections by yard.** A design stores one option index for each area. To change one part, the renderer draws the base scene and the selected overlays in order. All artwork ships with the app.
-- **Smooth previews.** When the pointer moves between options, the next transition starts from the visible frame. Leaving an option restores the last committed design. The pool animates a narrow strip of reflected light, keeping the steps and spillways fixed. Reduced-motion preferences disable both effects.
+- **Smooth previews.** When the pointer moves between options, the next transition starts from the visible frame. Leaving an option restores the last committed design. The pool animates a narrow strip of reflected light, keeping the steps and spillways fixed. Subtle firelight and steam animate the rooftop and spa. Reduced-motion preferences disable ambient motion and fades.
 - **Local state.** Save stores the latest selection per yard under `grove-design` (original) or a yard-specific suffix, and the last saved yard under `grove-yard` in browser storage when available. Downloads can be kept separately. Browser profiles, local files and different server addresses may have separate saved designs.
 
 ### Pricing and quote requests
@@ -119,7 +126,7 @@ When adding a choice, append the option and its filename at the same index. Pres
 
 ### Testing
 
-The test script enumerates all 184,576 selections, validates prices and overlay dimensions, checks embedded assets against the source files, and exercises the controls with simulated browser objects. It does not test visual alignment. For a visual check, try brick paving beside lawn and timber decking, then switch the foreground flowers while the path stays fixed.
+The test script enumerates all 1,539,328 selections, validates prices and overlay dimensions, checks embedded assets against the source files, and exercises the controls with simulated browser objects. It checks shared links, comparison controls, lighting and migration of earlier designs. Visual alignment is checked separately. For a visual check, try brick paving beside lawn and timber decking, then switch the foreground flowers while the path stays fixed.
 
 | Keyboard shortcut | Action |
 | --- | --- |

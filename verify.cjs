@@ -26,12 +26,12 @@ function run(width,height,motion=false,hash=''){
       transitions.push(animation);
       return animation;
     }
-    getContext(){return {globalAlpha:1,drawImage(img){assert(img);if(this.globalAlpha<1)blends.push(this.globalAlpha)},scale(){},translate(){}}}
+    getContext(){return {globalAlpha:1,save(){},restore(){},fillRect(){},clearRect(){},createRadialGradient(){return {addColorStop(){}}},createLinearGradient(){return {addColorStop(){}}},drawImage(img){assert(img);if(this.globalAlpha<1)blends.push(this.globalAlpha)},scale(){},translate(){}}}
     focus(){}
     addEventListener(){}
   }
   for(const m of html.matchAll(/id="([\w-]+)"/g))elements.set(m[1],new El());
-  const scope={console,performance,location:{hash},innerWidth:width,innerHeight:height,
+  const scope={console,performance,location:{hash,href:'https://djordje3002.github.io/Backyard3D/'+hash},innerWidth:width,innerHeight:height,
     clearTimeout:id=>timers.delete(id),setTimeout:cb=>{timers.set(++timerId,cb);return timerId;},
     requestAnimationFrame:fn=>{fn(performance.now()+1000);return 1;},
     document:{getElementById:id=>elements.get(id),createElement:()=>new El(),addEventListener(){},querySelector:()=>new El()},
@@ -41,7 +41,7 @@ function run(width,height,motion=false,hash=''){
     Image:class{async decode(){assert(this.src.startsWith('data:image/webp;base64,'))}}
   };
   vm.createContext(scope);
-  vm.runInContext(script+'\n globalThis.test={yards,current:()=>({yard,markers,styleButtons,renderedYard,rendered}),areas,styles,total,parts,imagesInline,markers,styleButtons,valid,chosen:()=>chosen,preview:()=>preview,$}',scope);
+  vm.runInContext(script+'\n globalThis.test={yards,designLink,compare:()=>comparison,night:()=>night,current:()=>({yard,markers,styleButtons,renderedYard,rendered}),areas,styles,total,parts,imagesInline,markers,styleButtons,valid,chosen:()=>chosen,preview:()=>preview,$}',scope);
   return {...scope.test,transitions,flush,blends};
 }
 (async()=>{
@@ -181,7 +181,7 @@ function run(width,height,motion=false,hash=''){
    multi.$('dismiss').click();
  }
  assert.equal(gallery.length,7);
- assert.equal(count,184576);
+ assert.equal(count,1539328);
  for(const y of gallery){
    for(let i=0;i<4;i++)assert(imagesInline[(y.key==='grove'?'':y.key+'-')+'style-'+i+'.webp']);
    assert(imagesInline[y.key+'.webp']);
@@ -217,6 +217,39 @@ function run(width,height,motion=false,hash=''){
  old.$('close-picker').click();
  await old.$('save').onclick();
  assert.deepEqual(Array.from(run(390,844).chosen()),[3,2,1,2,0]);
+ // Migrate v1.1 saves without shifting any material or changing the estimate.
+ for(const y of gallery.slice(-3)){
+   store.clear();
+   const state=Array.from(y.styles[2][1]).slice(0,-3);
+   store.set('grove-design-'+y.key,JSON.stringify(state));
+   const previous=run(390,844,false,'#'+y.key);
+   assert.deepEqual(Array.from(previous.chosen()),[...state,0,0,0]);
+   assert.equal(previous.total(previous.chosen()),state.reduce((cost,x,i)=>cost+y.areas[i].options[x][1],y.foundation));
+   const button=previous.current().styleButtons[3];
+   button.click();
+   previous.$('night').click();await tick();
+   assert(previous.night());
+   const url=previous.designLink();
+   const linked=run(1440,900,false,url.slice(url.indexOf('#')));await tick();
+   assert.equal(linked.current().yard.key,y.key);
+   assert.deepEqual(Array.from(linked.chosen()),Array.from(y.styles[3][1]));
+   assert(linked.night());
+   linked.$('compare').click();await tick();
+   assert(linked.compare()&&linked.preview()&&!linked.$('comparison').hidden);
+   linked.$('wipe').value='77';linked.$('wipe').oninput();
+   assert.equal(linked.$('original-frame').style.clipPath,'inset(0 23% 0 0)');
+   linked.$('exit').click();
+   assert(!linked.compare()&&!linked.preview());
+   linked.$('elements').click();
+   assert.equal(linked.$('catalog').children.length,y.areas.length);
+   linked.$('catalog').children.at(-1).click();
+   assert.equal(linked.$('picker-title').textContent,y.areas.at(-1).name);
+   linked.$('close-picker').click();
+   await linked.$('save').onclick();
+   assert(run(390,844).night());
+   assert.deepEqual(Array.from(run(390,844,false,'#'+y.key+'/999/night').chosen()),Array.from(y.styles[3][1]));
+   linked.$('day').click();assert(!linked.night());
+ }
  assert(!html.includes('id="yard-thumb"'));
  assert(!html.includes('id="yard-name"'));
  console.log({count,low,high,motion:'passed',totalPhotos:Object.keys(imagesInline).length,options:areas.map(a=>a.options.length),controls:'passed'});

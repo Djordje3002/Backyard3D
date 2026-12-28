@@ -494,6 +494,114 @@ const parts = {
       "spaBed-2.webp",
       "spaBed-3.webp"
     ]
+  },
+  "poolTree": {
+    "left": 417,
+    "top": 0,
+    "width": 682,
+    "height": 373,
+    "files": [
+      null,
+      "pool-tree-1.webp",
+      "pool-tree-2.webp",
+      "pool-tree-3.webp"
+    ]
+  },
+  "poolBorder": {
+    "left": 959,
+    "top": 180,
+    "width": 379,
+    "height": 249,
+    "files": [
+      null,
+      "pool-border-1.webp",
+      "pool-border-2.webp",
+      "pool-border-3.webp"
+    ]
+  },
+  "poolFloat": {
+    "left": 866,
+    "top": 545,
+    "width": 646,
+    "height": 289,
+    "files": [
+      null,
+      "pool-float-1.webp",
+      "pool-float-2.webp",
+      "pool-float-3.webp"
+    ]
+  },
+  "roofHang": {
+    "left": 0,
+    "top": 0,
+    "width": 475,
+    "height": 430,
+    "files": [
+      null,
+      "roofHang-1.webp",
+      "roofHang-2.webp",
+      "roofHang-3.webp"
+    ]
+  },
+  "roofShade": {
+    "left": 855,
+    "top": 0,
+    "width": 817,
+    "height": 233,
+    "files": [
+      null,
+      "roofShade-1.webp",
+      "roofShade-2.webp",
+      "roofShade-3.webp"
+    ]
+  },
+  "roofPlanter": {
+    "left": 1260,
+    "top": 501,
+    "width": 412,
+    "height": 440,
+    "files": [
+      null,
+      "roofPlanter-1.webp",
+      "roofPlanter-2.webp",
+      "roofPlanter-3.webp"
+    ]
+  },
+  "spaLights": {
+    "left": 890,
+    "top": 0,
+    "width": 438,
+    "height": 448,
+    "files": [
+      null,
+      "spaLights-1.webp",
+      "spaLights-2.webp",
+      "spaLights-3.webp"
+    ]
+  },
+  "spaWall": {
+    "left": 251,
+    "top": 217,
+    "width": 288,
+    "height": 227,
+    "files": [
+      null,
+      "spaWall-1.webp",
+      "spaWall-2.webp",
+      "spaWall-3.webp"
+    ]
+  },
+  "spaView": {
+    "left": 1190,
+    "top": 197,
+    "width": 482,
+    "height": 278,
+    "files": [
+      null,
+      "spaView-1.webp",
+      "spaView-2.webp",
+      "spaView-3.webp"
+    ]
   }
 };
 
@@ -510,8 +618,8 @@ const newSpaces = [
         "key": "poolWater",
         "name": "Water finish",
         "point": [
-          0.55,
-          0.718
+          0.401,
+          0.703
         ],
         "crop": [
           920,
@@ -541,8 +649,8 @@ const newSpaces = [
         "key": "poolWall",
         "name": "Water wall",
         "point": [
-          0.463,
-          0.445
+          0.405,
+          0.461
         ],
         "crop": [
           758,
@@ -572,8 +680,8 @@ const newSpaces = [
         "key": "poolSpa",
         "name": "Spa tile",
         "point": [
-          0.815,
-          0.52
+          0.765,
+          0.509
         ],
         "crop": [
           1250,
@@ -722,12 +830,108 @@ const newSpaces = [
             11950
           ]
         ]
+      },
+      {
+        "key": "poolTree",
+        "name": "Feature tree",
+        "point": [
+          0.434,
+          0.217
+        ],
+        "crop": [
+          738,
+          171,
+          337
+        ],
+        "options": [
+          [
+            "Olive tree",
+            0
+          ],
+          [
+            "Frangipani",
+            1780
+          ],
+          [
+            "Meyer lemon",
+            950
+          ],
+          [
+            "Flowering cherry",
+            1420
+          ]
+        ]
+      },
+      {
+        "key": "poolBorder",
+        "name": "Flower bed",
+        "point": [
+          0.706,
+          0.297
+        ],
+        "crop": [
+          1194,
+          283,
+          179
+        ],
+        "options": [
+          [
+            "Bougainvillea",
+            0
+          ],
+          [
+            "Star jasmine",
+            640
+          ],
+          [
+            "Wisteria",
+            920
+          ],
+          [
+            "Bird of paradise",
+            740
+          ]
+        ]
+      },
+      {
+        "key": "poolFloat",
+        "name": "Pool float",
+        "point": [
+          0.73,
+          0.754
+        ],
+        "crop": [
+          1197,
+          685,
+          311
+        ],
+        "options": [
+          [
+            "Open water",
+            0
+          ],
+          [
+            "Sunshine ring",
+            125
+          ],
+          [
+            "Stripe lounger",
+            260
+          ],
+          [
+            "Breakfast tray",
+            185
+          ]
+        ]
       }
     ],
     "styles": [
       [
         "Capri",
         [
+          0,
+          0,
+          0,
           0,
           0,
           0,
@@ -746,12 +950,18 @@ const newSpaces = [
           1,
           1,
           1,
-          1
+          1,
+          1,
+          3,
+          3
         ]
       ],
       [
         "Paros",
         [
+          2,
+          2,
+          2,
           2,
           2,
           2,
@@ -770,7 +980,10 @@ const newSpaces = [
           3,
           3,
           3,
-          3
+          3,
+          3,
+          1,
+          1
         ]
       ]
     ]
@@ -937,12 +1150,108 @@ const newSpaces = [
             790
           ]
         ]
+      },
+      {
+        "key": "roofHang",
+        "name": "Tree décor",
+        "point": [
+          0.133,
+          0.23
+        ],
+        "crop": [
+          216,
+          224,
+          369
+        ],
+        "options": [
+          [
+            "Bare branches",
+            0
+          ],
+          [
+            "Brass lanterns",
+            690
+          ],
+          [
+            "Glass orbs",
+            490
+          ],
+          [
+            "Hanging basket",
+            320
+          ]
+        ]
+      },
+      {
+        "key": "roofShade",
+        "name": "Pergola",
+        "point": [
+          0.743,
+          0.15
+        ],
+        "crop": [
+          1235,
+          115,
+          220
+        ],
+        "options": [
+          [
+            "Timber slats",
+            0
+          ],
+          [
+            "Black aluminium",
+            2600
+          ],
+          [
+            "White battens",
+            1980
+          ],
+          [
+            "Bamboo canopy",
+            1540
+          ]
+        ]
+      },
+      {
+        "key": "roofPlanter",
+        "name": "Planter",
+        "point": [
+          0.9,
+          0.81
+        ],
+        "crop": [
+          1532,
+          786,
+          279
+        ],
+        "options": [
+          [
+            "Banksia",
+            0
+          ],
+          [
+            "Blue agaves",
+            690
+          ],
+          [
+            "Hydrangeas",
+            570
+          ],
+          [
+            "Bird of paradise",
+            840
+          ]
+        ]
       }
     ],
     "styles": [
       [
         "Skyline",
         [
+          0,
+          0,
+          0,
           0,
           0,
           0,
@@ -957,6 +1266,9 @@ const newSpaces = [
           1,
           1,
           1,
+          1,
+          1,
+          1,
           1
         ]
       ],
@@ -967,12 +1279,18 @@ const newSpaces = [
           2,
           2,
           2,
+          2,
+          2,
+          2,
           2
         ]
       ],
       [
         "Botanic",
         [
+          3,
+          3,
+          3,
           3,
           3,
           3,
@@ -1175,12 +1493,108 @@ const newSpaces = [
             1590
           ]
         ]
+      },
+      {
+        "key": "spaLights",
+        "name": "Lighting",
+        "point": [
+          0.661,
+          0.245
+        ],
+        "crop": [
+          1108,
+          308,
+          204
+        ],
+        "options": [
+          [
+            "No overhead lights",
+            0
+          ],
+          [
+            "Festoon bulbs",
+            590
+          ],
+          [
+            "Paper lanterns",
+            780
+          ],
+          [
+            "Woven pendants",
+            1190
+          ]
+        ]
+      },
+      {
+        "key": "spaWall",
+        "name": "Sauna wall",
+        "point": [
+          0.242,
+          0.341
+        ],
+        "crop": [
+          393,
+          315,
+          160
+        ],
+        "options": [
+          [
+            "Cedar panels",
+            0
+          ],
+          [
+            "Stacked slate",
+            1850
+          ],
+          [
+            "Salt bricks",
+            2690
+          ],
+          [
+            "Jade tiles",
+            2160
+          ]
+        ]
+      },
+      {
+        "key": "spaView",
+        "name": "View",
+        "point": [
+          0.857,
+          0.283
+        ],
+        "crop": [
+          1420,
+          348,
+          226
+        ],
+        "options": [
+          [
+            "Coast",
+            0
+          ],
+          [
+            "Harbour lights",
+            0
+          ],
+          [
+            "Alpine lake",
+            0
+          ],
+          [
+            "Tropical bay",
+            0
+          ]
+        ]
       }
     ],
     "styles": [
       [
         "Nordic",
         [
+          0,
+          0,
+          0,
           0,
           0,
           0,
@@ -1197,6 +1611,9 @@ const newSpaces = [
           1,
           1,
           1,
+          1,
+          1,
+          1,
           1
         ]
       ],
@@ -1208,12 +1625,18 @@ const newSpaces = [
           2,
           2,
           2,
+          2,
+          2,
+          2,
           2
         ]
       ],
       [
         "Jade",
         [
+          3,
+          3,
+          3,
           3,
           3,
           3,
